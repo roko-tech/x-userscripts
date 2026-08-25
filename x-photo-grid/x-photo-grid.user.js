@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         X Photo Grid
 // @namespace    https://github.com/roko-tech/x-photo-grid
-// @version      0.1.0
+// @version      0.1.1
 // @description  Restore X multi-photo posts to the classic 2-4 image grid.
 // @author       roko-tech
 // @homepageURL  https://github.com/roko-tech/x-photo-grid
@@ -10,6 +10,7 @@
 // @match        https://twitter.com/*
 // @run-at       document-start
 // @sandbox      raw
+// @inject-into  page
 // @grant        none
 // @noframes
 // ==/UserScript==
@@ -62,7 +63,7 @@
     Object.defineProperty(window, "__X_PHOTO_GRID__", {
       configurable: false,
       enumerable: false,
-      value: Object.freeze({ version: "0.1.0" }),
+      value: Object.freeze({ version: "0.1.1" }),
       writable: false,
     });
   } catch {

@@ -34,6 +34,7 @@ test("runs at document-start in the page context on X and Twitter", () => {
   assert.match(script, /^\/\/ @match\s+https:\/\/twitter\.com\/\*/m);
   assert.match(script, /^\/\/ @run-at\s+document-start$/m);
   assert.match(script, /^\/\/ @sandbox\s+raw$/m);
+  assert.match(script, /^\/\/ @inject-into\s+page$/m);
   assert.match(script, /^\/\/ @grant\s+none$/m);
 });
 

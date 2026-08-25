@@ -14,7 +14,8 @@ git diff --check
 ```
 
 Node's standard-library suite executes the distributable userscript in isolated
-page-like contexts. It proves the required metadata, both known flag locations,
+page-like contexts. It proves the required Tampermonkey and Violentmonkey
+page-context metadata, both known flag locations,
 unrelated-flag preservation, pre-existing and later-assigned state, missing
 configuration tolerance, and failure safety for a non-configurable bootstrap
 property.

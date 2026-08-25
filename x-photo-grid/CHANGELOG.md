@@ -4,6 +4,12 @@ All notable changes to X Photo Grid are documented here.
 
 ## [Unreleased]
 
+### Fixed
+
+- Force page-context injection in Violentmonkey so the script consistently
+  intercepts X's inline bootstrap state instead of silently running against an
+  isolated `window` in some browser configurations.
+
 ### Added
 
 - Dependency-free userscript that disables X's multi-photo carousel feature
