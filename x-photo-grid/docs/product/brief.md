@@ -1,65 +1,49 @@
 # Product brief
 
-- Status: Draft
-- Product owner: Define during setup
-- Technical owner: Define during setup
-- Last reviewed: 2026-08-20
-
-Complete this brief before choosing architecture. Use evidence and measurable outcomes; avoid describing implementation as the problem.
+- Status: Active
+- Product owner: `roko-tech`
+- Technical owner: `@rokogan`
+- Last reviewed: 2026-08-25
 
 ## Problem
 
-Who experiences the problem, in what context, and what evidence shows it is worth solving?
+X replaced the native two-to-four-photo post grid with a horizontal carousel.
+Desktop users can no longer scan all attached photos at once and must navigate
+through them one at a time.
 
-## Users and stakeholders
+## Users and outcome
 
-| Group | Need | Current workaround | Risk if unmet |
-| --- | --- | --- | --- |
-| Primary user | Define | Define | Define |
-| Operator/maintainer | Define | Define | Define |
-
-## Proposed outcome
-
-Describe the smallest valuable user outcome in plain language.
+The primary user is a desktop X user with Violentmonkey or Tampermonkey. After
+installing the script and reloading X, a post containing two to four photos
+uses X's classic native grid while its links and photo viewer continue to work.
 
 ## Success measures
 
-| Measure | Baseline | Target | Measurement window | Owner |
-| --- | --- | --- | --- | --- |
-| Primary outcome | Define | Define | Define | Define |
-| Quality/reliability guardrail | Define | Define | Define | Define |
-
-Prefer outcomes such as task completion, error reduction, latency, recovery, or retained usage. Output counts alone are not proof of value.
+| Measure | Target | Evidence |
+| --- | --- | --- |
+| Grid restoration | X receives `rweb_media_carousel_enabled = false` in both bootstrap configurations | Automated userscript tests |
+| Scope safety | Unrelated feature flags remain unchanged | Automated userscript test |
+| Failure safety | Missing or locked bootstrap state does not break page startup | Automated userscript tests |
+| Live behavior | A current X multi-photo post renders as a native grid after installation | Manual supported-browser smoke test |
 
 ## Scope
 
-### In scope
+In scope is one dependency-free userscript for top-level `x.com` and
+`twitter.com` desktop pages.
 
-- Define the first end-to-end user journey.
+Non-goals are the profile Media-tab redesign, X mobile apps, media downloads,
+custom grid styling, settings, telemetry, and a DOM-replacement fallback after
+X removes the legacy implementation.
 
-### Non-goals
+## Constraints and risks
 
-- State tempting adjacent work that this project will not solve now.
+- X's bootstrap feature flag is private and may change without notice.
+- The script must run in the page context at `document-start`; a full reload is
+  required after installation.
+- Hermetic tests prove flag handling, not current X rendering. A browser smoke
+  test is required for release confidence.
+- No user data, credentials, storage, external requests, or paid services are
+  needed.
 
-## Constraints and assumptions
-
-- Legal, privacy, security, accessibility, budget, schedule, platform, integration, and data constraints.
-- Assumptions that could invalidate the solution and how they will be tested.
-
-## Primary journey and acceptance
-
-Write a concrete scenario:
-
-> Given a defined starting state, when the user performs an action, then they observe a measurable result.
-
-List failure and recovery cases, not only the happy path.
-
-## Risks and unknowns
-
-| Risk or unknown | Likelihood | Impact | Validation or mitigation | Owner |
-| --- | --- | --- | --- | --- |
-| Define | Define | Define | Define | Define |
-
-## Delivery slices
-
-Name the smallest vertical slice that proves the architecture and user outcome. Defer capabilities that are not required for that proof.
+The first delivery slice is the installable script, deterministic bootstrap
+tests, and a truthful installation/rollback guide.

@@ -34,7 +34,7 @@ REQUIRED_PATHS = (
     "docs/README.md",
     "docs/ai-development.md",
     "docs/architecture/decisions/0000-template.md",
-    "docs/architecture/decisions/0001-default-to-a-modular-monolith.md",
+    "docs/architecture/decisions/0001-use-native-feature-flag.md",
     "docs/architecture/decisions/README.md",
     "docs/architecture/overview.md",
     "docs/design/README.md",

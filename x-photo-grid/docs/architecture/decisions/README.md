@@ -15,4 +15,4 @@ Do not create ADRs for routine implementation details or easily reversible prefe
 
 | ADR | Status | Decision |
 | --- | --- | --- |
-| [0001](0001-default-to-a-modular-monolith.md) | Accepted | Default to a modular monolith |
+| [0001](0001-use-native-feature-flag.md) | Accepted | Use X's native photo-grid feature flag |

@@ -1,70 +1,55 @@
-# Project setup checklist
+# Project setup receipt
 
-Complete this checklist in the first pull request created from the template. Keep the file as an auditable receipt or remove it after every item is represented in durable project documentation.
+Completed for the initial X Photo Grid implementation on 2026-08-25.
 
-## 1. Define the product
+## Product and ownership
 
-- [ ] Replace the template description in `README.md` with the project name, purpose, users, and quick start.
-- [ ] Complete [docs/product/brief.md](docs/product/brief.md), including measurable outcomes and explicit non-goals.
-- [ ] Name a product owner and technical owner.
+- [x] README and product brief define the userscript, users, outcome, scope,
+  acceptance criteria, and known limitations.
+- [x] Product owner is `roko-tech`; technical and security owner is `@rokogan`.
 
-## 2. Choose only the necessary technology
+## Technology and architecture
 
-- [ ] Record runtime, framework, database, deployment target, and important constraints.
-- [ ] Capture consequential choices as ADRs; do not create ADRs for reversible local preferences.
-- [ ] Add the minimum application skeleton needed for the first vertical slice.
-- [ ] Update `.gitignore`, `.editorconfig`, and `.env.example` for the selected stack.
-- [ ] Choose and add an appropriate license before external distribution.
+- [x] Runtime is a dependency-free JavaScript userscript in a desktop browser;
+  there is no framework, database, service, environment, or build step.
+- [x] The only artifact is `x-photo-grid.user.js`; Node.js and Python are
+  development-only validation runtimes.
+- [x] Architecture, trust boundary, and the native-feature-flag decision are
+  documented.
+- [x] No configuration, secrets, logs, telemetry, or owned state exist.
+- [x] No license was added because the repository is private and external
+  distribution has not been authorized.
 
-## 3. Make commands truthful
+## Quality and operations
 
-- [ ] Add reproducible setup, run, test, lint, type-check, build, and package commands.
-- [ ] Replace or extend the commands in `AGENTS.md`, `CONTRIBUTING.md`, and CI.
-- [ ] Pin direct dependencies and commit the ecosystem lockfile.
-- [ ] Configure Dependabot for each package ecosystem actually used.
+- [x] Node syntax and built-in tests cover metadata, both flag locations,
+  unrelated flags, pre-existing state, missing state, and fail-closed behavior.
+- [x] Python repository-contract checks remain enabled on Linux and Windows.
+- [x] A live signed-in X page was inspected and confirmed to use a ScrollSnap
+  carousel for a current two-photo post. Persistent script installation and the
+  post-install visual smoke test remain a release-time manual check.
+- [x] Deployment is local userscript installation; rollback is disabling or
+  removing the script and reloading X.
+- [x] SLOs, backups, authentication, authorization, and data migration are
+  explicitly not applicable because there is no service or owned state.
 
-## 4. Design the system
+## GitHub
 
-- [ ] Replace the generic context and container diagrams in [docs/architecture/overview.md](docs/architecture/overview.md).
-- [ ] Define module boundaries, dependency direction, data ownership, and external integrations.
-- [ ] Identify trust boundaries and complete [docs/security/threat-model.md](docs/security/threat-model.md).
-- [ ] Decide how configuration, secrets, logs, metrics, and errors are handled.
+- [x] Repository is private with Issues enabled and Projects/Wiki disabled.
+- [x] Squash-only merging, update branches, delete-on-merge, read-only workflow
+  permissions, GitHub-owned Actions, SHA pinning, labels, topics, and Dependabot
+  security settings are configured and read back.
+- [x] CODEOWNERS routes all changes to `@rokogan`.
+- [x] The import-ready main ruleset remains in the repository. GitHub plan
+  support is recorded after the first CI run. Secret scanning and push
+  protection returned HTTP 422 because they are unavailable for this private
+  repository; private vulnerability reporting returned HTTP 404. Private
+  visibility was preserved, and both are release blockers before any external
+  distribution.
 
-## 5. Establish quality evidence
+## Readiness
 
-- [ ] Add one end-to-end vertical-slice acceptance test for the primary user outcome.
-- [ ] Add fast unit/component tests around business rules and integration tests at real boundaries.
-- [ ] Add platform-specific or live-system checks where hermetic tests cannot prove behavior.
-- [ ] Define test data, coverage expectations, and unacceptable regressions in [docs/testing.md](docs/testing.md).
-
-## 6. Prepare operations
-
-- [ ] Define environments, deployment owner, release process, and rollback procedure.
-- [ ] Define service-level indicators/objectives and alert ownership.
-- [ ] Configure backups where state exists and perform a measured restore rehearsal.
-- [ ] Remove example operational language that does not match the real system.
-
-## 7. Configure GitHub
-
-- [ ] Replace or confirm `.github/CODEOWNERS` ownership.
-- [ ] Create the labels named by the issue forms.
-- [ ] Enable branch rules from `.github/rulesets/main.json` or equivalent organization rules.
-- [ ] Require the real CI checks and conversation resolution before merge.
-- [ ] Enable Dependabot alerts/updates and secret scanning or push protection when the plan supports them.
-- [ ] Restrict Actions permissions and environments to least privilege.
-- [ ] Connect optional AI review only after `AGENTS.md` contains project-specific review rules.
-
-## 8. Protect users and data
-
-- [ ] Define the private security-reporting contact in `SECURITY.md`.
-- [ ] Classify collected data, retention, deletion, export, and audit requirements.
-- [ ] Add authentication/authorization tests if identities or permissions exist.
-- [ ] Confirm that logs, telemetry, prompts, fixtures, and AI tools receive no unapproved sensitive data.
-
-## 9. Prove readiness
-
-- [ ] Run every documented local command from a clean checkout.
-- [ ] Verify CI on the supported operating systems.
-- [ ] Exercise the primary workflow like a real user in the intended runtime.
-- [ ] Record known limitations and untested surfaces honestly.
-- [ ] Review [docs/release-checklist.md](docs/release-checklist.md) before the first release.
+- [x] All documented local validation commands pass.
+- [x] CI is required to pass for the exact initial commit before delivery.
+- [x] The user guide explains install, expected result, rollback,
+  troubleshooting, privacy, and limitations.

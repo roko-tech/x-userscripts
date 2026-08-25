@@ -32,15 +32,17 @@ Do not infer behavior from filenames or comments when code, tests, logs, persist
 
 ## Verification
 
-Run the narrowest relevant checks during development and the full affected suite before handoff. The starter's baseline commands are:
+Run the narrowest relevant checks during development and the full affected suite before handoff. The complete local validation commands are:
 
 ```shell
+node --check x-photo-grid.user.js
+node --test tests/userscript.test.mjs
 python scripts/verify.py
 python -m unittest discover -s tests -v
 git diff --check
 ```
 
-After the application stack is selected, replace this section with the exact formatter, linter, type checker, unit, integration, end-to-end, build, package, and platform commands. Report commands run, results, and untested surfaces. Do not claim that mocked or hermetic tests prove live integrations, installation, deployment, migration, backup restoration, or user-visible behavior.
+There is no dependency installation or build step; the `.user.js` source is the distributable artifact. Report commands run, results, and untested surfaces. Do not claim that the VM-based tests prove userscript-manager injection, current X rendering, or native viewer behavior; those require the live smoke test in `docs/testing.md`.
 
 ## Safety and authority
 
@@ -54,5 +56,7 @@ After the application stack is selected, replace this section with the exact for
 - Flag behavior that violates acceptance criteria, public contracts, authorization boundaries, data ownership, migration safety, idempotency, or rollback guarantees. State the concrete failure path and the safer path.
 - Treat missing tests as consequential when they leave a changed business rule, trust boundary, failure mode, or regression unproved. Do not request coverage for its own sake.
 - Flag documentation only when stale guidance could cause incorrect operation, unsafe maintenance, or a wrong user expectation. Leave deterministic formatting and lint checks to CI.
+- Flag any new origin, userscript grant, network request, storage, telemetry, remote update URL, or dependency unless the change is explicitly required and the threat model is updated.
+- Treat mutations beyond `rweb_media_carousel_enabled` as consequential scope expansion. Preserve X's native links/viewer and the fail-closed no-op behavior.
 
 AI review is an additional review pass. It does not replace deterministic checks, threat modeling, required human judgment, or branch protection.

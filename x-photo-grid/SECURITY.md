@@ -1,19 +1,18 @@
 # Security policy
 
-## Supported versions
+Only the current `main` branch and latest released userscript receive security
+fixes.
 
-Until the project defines a different support policy, only the current default branch and latest release receive security fixes.
+`@rokogan` is the security owner and will aim to acknowledge a report within
+seven days. Repository collaborators should create a private draft GitHub
+Security Advisory. GitHub private vulnerability reporting is not available for
+this private repository, so a monitored private contact must be added before
+external distribution. Do not put vulnerability details, cookies, tokens,
+private posts, or account data in a public issue.
 
-## Report a vulnerability
+Include the affected version or commit, prerequisites, reproduction steps,
+impact, and a safe proof of concept. Do not access data that is not yours,
+disrupt X, persist access, or publish details before coordination.
 
-Do not open a public issue containing vulnerability details, credentials, private data, or an exploit. Report privately through the repository's GitHub private vulnerability reporting channel when enabled, or through the private maintainer contact defined during project setup.
-
-Project owners must replace this sentence with a monitored private contact and expected acknowledgement window before sharing the project outside the initial team.
-
-Include the affected version or commit, prerequisites, reproduction steps, impact, and any safe proof of concept. Do not access data that is not yours, disrupt service, persist access, or publish details before maintainers have had a reasonable opportunity to respond.
-
-## Maintainer response
-
-Maintainers should acknowledge receipt, preserve evidence, validate the report sceptically, assess affected versions, coordinate a fix and disclosure plan, and credit the reporter if requested. Security fixes require regression tests and a review of whether the root cause exists elsewhere.
-
-See the [threat model](docs/security/threat-model.md) and [secure development guide](docs/security/secure-development.md) for project controls.
+The script requests no userscript privileges, stores no data, and makes no
+network requests. See the [threat model](docs/security/threat-model.md).

@@ -1,53 +1,38 @@
 # Operations runbook
 
-- Status: Template; replace every instruction with tested project commands.
-- Service owner: Define
-- Escalation contact: Define
-- Last rehearsed: Never
+- Owner: `@rokogan`
+- Runtime: each user's desktop browser
 
-Do not present placeholders as executable instructions in a live service. Each production procedure needs an owner, prerequisites, safe command or UI path, expected output, failure branch, rollback, and last rehearsal date.
+There is no hosted service or production environment.
 
-## Service summary
+## Install or update
 
-- User journey served:
-- Environments and URLs:
-- Deployment unit/artifact:
-- Data stores and external dependencies:
-- Dashboards, logs, traces, and alert routes:
-- Current release/version lookup:
+Install the reviewed `x-photo-grid.user.js` in Violentmonkey or Tampermonkey,
+then fully reload X. For an update, replace the installed source with the exact
+reviewed version and repeat the live smoke test in [testing](../testing.md).
 
-## Health assessment
+## Health check
 
-1. Confirm scope: one user, one tenant, one region, or global.
-2. Check user-journey indicators and recent deployments/configuration changes.
-3. Check dependency health, saturation, queue/backlog, and error classes.
-4. Correlate logs/traces using safe identifiers; do not copy sensitive payloads.
-5. Record timestamps, evidence, and uncertainty in the incident channel/ticket.
+Open a current public post with two to four photos. Healthy behavior is X's
+native grid with working photo links and viewer. The script exposes a read-only
+page marker named `window.__X_PHOTO_GRID__` for developer diagnosis; it contains
+only the script version.
 
-## Deploy
+## Rollback
 
-Define exact preflight checks, immutable artifact identification, migration order, deployment command, smoke test, monitoring window, and completion criteria. Prefer promotion of the artifact already validated by CI.
+Disable or remove X Photo Grid in the userscript manager and fully reload all X
+tabs. X then controls its standard layout. There is no data migration or restore
+step.
 
-## Roll back or roll forward
+## Common failures
 
-Define when rollback is safe, especially after schema or externally visible writes. Name the previous artifact, command, data compatibility requirement, verification, and escalation point. For irreversible data changes, provide a rehearsed roll-forward or restore procedure.
+- **Carousel remains:** confirm the script is enabled for `x.com`, then fully
+  reload. If the marker is absent, document-start/page-context injection failed.
+- **Marker exists but carousel remains:** X likely renamed the flag or removed
+  the legacy layout. Disable the script and open an issue with the browser,
+  manager, script version, public example URL, and sanitized console evidence.
+- **X page behaves unexpectedly:** disable the script, reload, and compare. If
+  the behavior remains, it is not caused by the active script.
 
-## Common failure playbooks
-
-For each alert or common symptom, add:
-
-- user impact and urgency;
-- likely and dangerous causes;
-- read-only diagnostic steps first;
-- bounded mitigation;
-- validation and rollback;
-- evidence to preserve;
-- owner and follow-up issue.
-
-## Shutdown and restart
-
-Check active requests, jobs, migrations, and external side effects before shutdown. Drain or checkpoint work, preserve idempotency state, restart with known configuration, and verify the primary user journey—not only process health.
-
-## Incident closure
-
-Confirm recovery against service indicators and user behavior, communicate remaining risk, preserve a timeline, and create a postmortem for significant impact using [postmortem-template.md](postmortem-template.md).
+Never include cookies, tokens, private-post content, or account exports in an
+issue.

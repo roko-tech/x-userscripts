@@ -33,6 +33,12 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Validate userscript syntax
+        run: node --check x-photo-grid.user.js
+
+      - name: Run userscript tests
+        run: node --test tests/userscript.test.mjs
+
       - name: Validate repository contract
         run: python scripts/verify.py
 

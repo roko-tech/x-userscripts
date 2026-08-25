@@ -1,60 +1,39 @@
 # Threat model
 
-- Status: Starter baseline; complete during project setup and review after every trust-boundary change.
-- Owner: Security owner or technical owner
-- Last reviewed: 2026-08-20
+- Status: Current
+- Owner: `@rokogan`
+- Last reviewed: 2026-08-25
 
-## Scope and security objectives
+## Scope and assets
 
-Define the system, environments, data, users, operators, dependencies, and workflows covered. State the properties that must hold, such as:
+The scope is one userscript running at `document-start` on top-level `x.com`
+and `twitter.com` pages. The important assets are the integrity of the X page,
+the user's authenticated X session, the reviewed userscript source, and the
+repository/CI supply chain.
 
-- users can access only resources they are authorized to access;
-- secrets and sensitive data are never committed, exposed to clients, or written to unsafe logs;
-- untrusted input cannot trigger unintended code, queries, network access, file access, or external side effects;
-- important writes are authenticated, authorized, validated, auditable, and recoverable;
-- dependency or CI compromise cannot silently publish an unreviewed artifact.
+The script does not read cookies or storage, process post content, collect data,
+write logs, send network requests, expose an API, or persist state.
 
-## Assets
-
-| Asset | Sensitivity/value | Owner | Storage/transit | Retention/deletion |
-| --- | --- | --- | --- | --- |
-| User data | Define | Define | Define | Define |
-| Credentials/tokens | Critical | Define | Secret manager only | Rotate/revoke |
-| Source/build/release | High | Define | GitHub and artifact store | Define |
-| Service availability/integrity | High | Define | Runtime | Define |
-
-## Actors and capabilities
-
-List anonymous users, authenticated roles, administrators, operators, external providers, CI identities, insiders, compromised dependencies, and attackers. For each, define intended permissions and plausible misuse.
-
-## Trust boundaries and data flow
-
-Replace this starter view with real boundaries and label protocols, authentication, and data classes.
+## Trust boundary
 
 ```mermaid
 flowchart LR
-    Untrusted[Untrusted user/input] --> Boundary[Validated interface]
-    Boundary --> App[Application authorization and rules]
-    App --> Data[(Owned sensitive state)]
-    App --> Vendor[External provider]
-    CI[CI identity] --> Artifact[Release artifact]
-    Operator[Privileged operator] --> App
+    Manager[Userscript manager] --> Script[Reviewed local script]
+    Untrusted[X page and bootstrap state] --> Script
+    Script -->|one boolean mutation| State[window.__INITIAL_STATE__]
+    State --> XApp[X web application]
 ```
 
 ## Threat register
 
-| Scenario | Preconditions/path | Impact | Existing control | Validation | Residual risk/owner |
-| --- | --- | --- | --- | --- | --- |
-| Identity spoofing/session theft | Define | Unauthorized access | Define | Auth tests | Define |
-| Cross-user/tenant access | Missing object-level authorization | Data disclosure/change | Deny by default | Negative authorization tests | Define |
-| Injection or unsafe parsing | Untrusted input reaches interpreter/query/path | Code/data compromise | Typed parameters and allowlists | Adversarial tests | Define |
-| Server-side request/file access | User controls URL/path | Internal/data access | Scheme/host/path policy | Boundary tests | Define |
-| Secret or private-data leakage | Logs, errors, prompts, artifacts | Confidentiality breach | Redaction/minimization | Log/artifact review | Define |
-| Dependency/CI compromise | Mutable action or excessive token | Source/release compromise | SHA pins and least privilege | Workflow audit | Define |
-| Replay/duplicate side effect | Retry or duplicate delivery | Double charge/write/message | Idempotency keys | Duplicate/restart tests | Define |
-| Resource exhaustion/abuse | Costly unauthenticated operation | Availability/cost | Limits, quotas, backpressure | Load/abuse tests | Define |
-| Destructive admin error | Excess privilege or unsafe operation | Data loss/outage | Approval, dry run, backup | Restore/recovery drill | Define |
+| Scenario | Impact | Control | Residual risk |
+| --- | --- | --- | --- |
+| X changes the bootstrap object | Page malfunction | Narrow lookup, guarded object checks, top-level catch, automated changed-shape tests | Undocumented browser changes still require a live smoke test |
+| Script changes unrelated X behavior | Unexpected UI or account risk | Only one named boolean is mutated; unrelated-flag test; no clicks or requests | X may reuse the flag more broadly in the future |
+| Compromised update or repository | Code executes in an authenticated origin | Private repo, no remote update URL, review exact artifact, read-only CI, required SHA-pinned GitHub Actions | Manual installation still depends on the userscript manager |
+| Sensitive data leaks through diagnostics | Account/privacy exposure | No telemetry or logging; fixtures contain no real data | Release screenshots must be reviewed manually |
+| Overbroad frame or origin injection | Script affects unrelated content | Exact HTTPS matches and `@noframes` | X controls content within the matched top-level page |
 
-## Review triggers
-
-Update this model when adding identities/roles, sensitive data, external integrations, file/network processing, AI tools, public endpoints, background jobs, payment or messaging side effects, deployment identities, or a new trust boundary. Link security tests and accepted risk to the implementing pull request or ADR.
+Review this model when adding permissions, remote updates, network access,
+storage, DOM manipulation, additional origins, dependencies, or release
+automation.
