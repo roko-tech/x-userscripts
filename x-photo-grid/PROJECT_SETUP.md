@@ -40,8 +40,10 @@ Completed for the initial X Photo Grid implementation on 2026-08-25.
   permissions, GitHub-owned Actions, SHA pinning, labels, topics, and Dependabot
   security settings are configured and read back.
 - [x] CODEOWNERS routes all changes to `@rokogan`.
-- [x] The import-ready main ruleset remains in the repository. GitHub plan
-  support is recorded after the first CI run. Secret scanning and push
+- [x] The import-ready main ruleset remains in the repository. After successful
+  CI, import returned HTTP 403: `Upgrade to GitHub Pro or make this repository
+  public to enable this feature.` Main is therefore not ruleset-protected.
+  Secret scanning and push
   protection returned HTTP 422 because they are unavailable for this private
   repository; private vulnerability reporting returned HTTP 404. Private
   visibility was preserved, and both are release blockers before any external

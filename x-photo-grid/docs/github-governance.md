@@ -67,3 +67,31 @@ gh api repos/OWNER/REPOSITORY/rulesets
 gh api repos/OWNER/REPOSITORY/actions/permissions/workflow
 gh run list --repo OWNER/REPOSITORY --workflow ci.yml
 ```
+
+## Current repository readback
+
+Verified on 2026-08-25 for `roko-tech/x-photo-grid`:
+
+- visibility is private; Issues are enabled; Projects and Wiki are disabled;
+- squash merge is enabled, merge commits and rebases are disabled, and update
+  branches/delete-on-merge are enabled;
+- Actions allow only GitHub-owned actions, require full commit SHA pins, and
+  use read-only default workflow permissions;
+- Dependabot vulnerability alerts and automatic security fixes are enabled;
+- the focused labels and userscript topics in this document are configured;
+  and
+- CI passed on both Ubuntu and Windows for commit
+  `de6047cdbd498db094dfebaccb433f852a22f0ba` before ruleset import.
+
+GitHub rejected the ruleset import with HTTP 403: `Upgrade to GitHub Pro or
+make this repository public to enable this feature.` Main is not protected by a
+server-side ruleset. The import-ready file remains at `.github/rulesets/main.json`.
+Private visibility was preserved; no plan purchase or privacy reduction was
+attempted.
+
+GitHub also rejected secret scanning/push protection with HTTP 422:
+`Secret scanning is not available for this repository.` The private
+vulnerability-reporting endpoint returned HTTP 404 for the private repository.
+Dependabot protections remain enabled, and external distribution is blocked
+until a monitored private reporting path and an appropriate secret-scanning
+control are available.
