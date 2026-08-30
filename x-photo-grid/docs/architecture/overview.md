@@ -2,7 +2,7 @@
 
 - Status: Current
 - Owner: `@rokogan`
-- Last reviewed: 2026-08-25
+- Last reviewed: 2026-08-30
 
 ## System context
 
@@ -10,7 +10,7 @@
 flowchart LR
     User[Desktop X user] --> Manager[Userscript manager]
     Manager -->|document-start, page context| Script[X Photo Grid]
-    Script -->|sets one bootstrap flag false| X[X web application]
+    Script -->|keeps one feature flag false| X[X web application]
     X -->|renders its native legacy grid| User
 ```
 
@@ -24,9 +24,11 @@ Tampermonkey injects it into a top-level X page before X assigns
 2. When X assigns its bootstrap state, the script finds the default and
    per-user feature configurations.
 3. It changes only `rweb_media_carousel_enabled.value` to `false`.
-4. X reads the state and renders the legacy multi-photo grid itself.
-5. If the state or property contract is unavailable, the script catches the
-   failure and leaves X unchanged.
+4. It intercepts reads of X's own `help/settings` response and applies the same
+   one-flag change if X refreshes feature switches during a long-running tab.
+5. X reads the resulting state and renders the legacy multi-photo grid itself.
+6. If either private contract is unavailable, the script leaves that path
+   unchanged.
 
 There is no server, build output, background process, database, configuration,
 secret, log, telemetry, or owned persistent state. X's DOM, links, viewer, and
@@ -36,9 +38,9 @@ media remain owned by X.
 
 The browser page is an untrusted external boundary. The script neither parses
 user content nor sends it elsewhere. Its sole compatibility dependency is X's
-private bootstrap state shape and legacy flag behavior. The test suite uses
-Node's built-in test and VM modules; repository validation uses the Python
-standard library.
+private bootstrap state shape, settings endpoint, XHR response handling, and
+legacy flag behavior. The test suite uses Node's built-in test and VM modules;
+repository validation uses the Python standard library.
 
-The accepted architecture choice is recorded in
-[ADR-0001](decisions/0001-use-native-feature-flag.md).
+The current architecture choice is recorded in
+[ADR-0002](decisions/0002-preserve-flag-across-settings-refreshes.md).

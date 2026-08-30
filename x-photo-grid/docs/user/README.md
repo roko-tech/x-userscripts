@@ -20,6 +20,8 @@ data cleanup is required because the script stores nothing.
 
 - If photos remain a carousel, verify the script is enabled on `x.com` and do a
   full reload rather than client-side navigation.
+- If the carousel returns only after a tab has been open for a while, update to
+  version 0.1.2 or newer and fully reload that tab.
 - If the problem started after an X update, disable the script. X may have
   removed the private legacy flag; report a public example URL and versions of
   the browser, userscript manager, and script.
@@ -33,5 +35,5 @@ private reporting channel described in [SECURITY.md](../../SECURITY.md).
 ## Privacy and permissions
 
 The script requests no privileged userscript APIs, sends no requests, keeps no
-storage, and records no telemetry. It changes one in-memory X feature flag for
-the lifetime of the loaded page.
+storage, and records no telemetry. It changes one in-memory X feature flag at
+bootstrap and in X's own feature-settings refresh response.

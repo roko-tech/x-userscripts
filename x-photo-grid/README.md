@@ -4,9 +4,9 @@ X Photo Grid is a minimal userscript that restores X/Twitter posts with two,
 three, or four photos to the classic native grid instead of the horizontal
 carousel.
 
-It changes one X bootstrap feature flag before the site starts. It does not
-rebuild tweets, make network requests, store data, or request userscript
-permissions.
+It keeps one X feature flag disabled at bootstrap and when X refreshes its
+settings. It does not rebuild tweets, make network requests, store data, or
+request userscript permissions.
 
 ## Install
 
@@ -26,8 +26,9 @@ split/grid layout, and each photo should still open in X's viewer.
 - Applies to `x.com` and `twitter.com` top-level pages.
 - Leaves single-photo posts and the profile Media tab unchanged.
 - Depends on X continuing to ship its legacy photo grid behind
-  `rweb_media_carousel_enabled`. If X removes that path, the script fails
-  harmlessly and X's current layout remains.
+  `rweb_media_carousel_enabled` and refresh feature switches through its current
+  settings endpoint. If X removes those paths, the script fails harmlessly and
+  X's current layout remains.
 - Does not affect the native X mobile apps.
 
 ## Development

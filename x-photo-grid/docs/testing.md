@@ -15,10 +15,10 @@ git diff --check
 
 Node's standard-library suite executes the distributable userscript in isolated
 page-like contexts. It proves the required Tampermonkey and Violentmonkey
-page-context metadata, both known flag locations,
-unrelated-flag preservation, pre-existing and later-assigned state, missing
-configuration tolerance, and failure safety for a non-configurable bootstrap
-property.
+page-context metadata, both known bootstrap flag locations, settings-refresh
+handling, unrelated endpoint and flag preservation, malformed-response safety,
+pre-existing and later-assigned state, missing configuration tolerance, and
+failure safety for a non-configurable bootstrap property.
 
 Python checks repository structure, links, text hygiene, workflow action pins,
 ADR naming, and the import-ready ruleset. CI runs the same checks on current
@@ -34,7 +34,9 @@ Violentmonkey or Tampermonkey version and fully reload X. Verify:
 3. a four-photo post uses a 2x2 grid;
 4. every photo opens in X's native viewer and Back returns correctly;
 5. a single-photo post and profile Media tab remain unchanged; and
-6. disabling the userscript and reloading restores X's standard layout.
+6. the grid remains after X performs a feature-switch refresh in a long-running
+   tab; and
+7. disabling the userscript and reloading restores X's standard layout.
 
 Use public or synthetic content and avoid capturing account-private data. The
 automated suite does not prove current X DOM, userscript-manager injection,

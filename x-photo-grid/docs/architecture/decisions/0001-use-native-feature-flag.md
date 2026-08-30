@@ -1,7 +1,7 @@
 # ADR-0001: Use X's native photo-grid feature flag
 
 - Date: 2026-08-25
-- Status: Accepted
+- Status: Superseded by ADR-0002
 - Owners: `@rokogan`
 - Related: Initial implementation
 

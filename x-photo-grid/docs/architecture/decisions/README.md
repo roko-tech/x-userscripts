@@ -15,4 +15,5 @@ Do not create ADRs for routine implementation details or easily reversible prefe
 
 | ADR | Status | Decision |
 | --- | --- | --- |
-| [0001](0001-use-native-feature-flag.md) | Accepted | Use X's native photo-grid feature flag |
+| [0001](0001-use-native-feature-flag.md) | Superseded by ADR-0002 | Use X's native photo-grid feature flag |
+| [0002](0002-preserve-flag-across-settings-refreshes.md) | Accepted | Preserve the flag across X settings refreshes |

@@ -29,6 +29,20 @@ function stateWithFlags(defaultValue = true, userValue = true) {
   };
 }
 
+class FakeXMLHttpRequest {
+  constructor(responseURL, responseText) {
+    this.responseURL = responseURL;
+    this.storedResponseText = responseText;
+  }
+}
+
+Object.defineProperty(FakeXMLHttpRequest.prototype, "responseText", {
+  configurable: true,
+  get() {
+    return this.storedResponseText;
+  },
+});
+
 test("runs at document-start in the page context on X and Twitter", () => {
   assert.match(script, /^\/\/ @match\s+https:\/\/x\.com\/\*/m);
   assert.match(script, /^\/\/ @match\s+https:\/\/twitter\.com\/\*/m);
@@ -64,6 +78,37 @@ test("patches an initial state that already exists", () => {
       .rweb_media_carousel_enabled.value,
     false,
   );
+});
+
+test("keeps the carousel disabled when X refreshes feature switches", () => {
+  const window = runUserscript({ XMLHttpRequest: FakeXMLHttpRequest });
+  const responseText = JSON.stringify({
+    config: {
+      rweb_media_carousel_enabled: { value: true },
+      unrelated_flag: { value: true },
+    },
+  });
+  const request = new window.XMLHttpRequest(
+    "https://x.com/i/api/1.1/help/settings.json?include_zero_rate=true",
+    responseText,
+  );
+
+  const settings = JSON.parse(request.responseText);
+
+  assert.equal(settings.config.rweb_media_carousel_enabled.value, false);
+  assert.equal(settings.config.unrelated_flag.value, true);
+
+  const unrelatedRequest = new window.XMLHttpRequest(
+    "https://x.com/i/api/1.1/statuses/home_timeline.json",
+    responseText,
+  );
+  assert.equal(unrelatedRequest.responseText, responseText);
+
+  const malformedSettingsRequest = new window.XMLHttpRequest(
+    "https://x.com/i/api/1.1/help/settings.json",
+    "not JSON",
+  );
+  assert.equal(malformedSettingsRequest.responseText, "not JSON");
 });
 
 test("leaves states without the carousel flag usable", () => {

@@ -6,6 +6,9 @@ All notable changes to X Photo Grid are documented here.
 
 ### Fixed
 
+- Keep `rweb_media_carousel_enabled` disabled when a long-running X tab
+  refreshes feature switches, instead of allowing the carousel to return until
+  the next full reload.
 - Force page-context injection in Violentmonkey so the script consistently
   intercepts X's inline bootstrap state instead of silently running against an
   isolated `window` in some browser configurations.

@@ -3,7 +3,7 @@
 - Status: Active
 - Product owner: `roko-tech`
 - Technical owner: `@rokogan`
-- Last reviewed: 2026-08-25
+- Last reviewed: 2026-08-30
 
 ## Problem
 
@@ -21,7 +21,7 @@ uses X's classic native grid while its links and photo viewer continue to work.
 
 | Measure | Target | Evidence |
 | --- | --- | --- |
-| Grid restoration | X receives `rweb_media_carousel_enabled = false` in both bootstrap configurations | Automated userscript tests |
+| Grid restoration | X receives `rweb_media_carousel_enabled = false` at bootstrap and after settings refreshes | Automated userscript tests |
 | Scope safety | Unrelated feature flags remain unchanged | Automated userscript test |
 | Failure safety | Missing or locked bootstrap state does not break page startup | Automated userscript tests |
 | Live behavior | A current X multi-photo post renders as a native grid after installation | Manual supported-browser smoke test |
@@ -37,7 +37,8 @@ X removes the legacy implementation.
 
 ## Constraints and risks
 
-- X's bootstrap feature flag is private and may change without notice.
+- X's feature flag and settings-refresh response are private and may change
+  without notice.
 - The script must run in the page context at `document-start`; a full reload is
   required after installation.
 - Hermetic tests prove flag handling, not current X rendering. A browser smoke

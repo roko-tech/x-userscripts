@@ -14,9 +14,10 @@ reviewed version and repeat the live smoke test in [testing](../testing.md).
 ## Health check
 
 Open a current public post with two to four photos. Healthy behavior is X's
-native grid with working photo links and viewer. The script exposes a read-only
-page marker named `window.__X_PHOTO_GRID__` for developer diagnosis; it contains
-only the script version.
+native grid with working photo links and viewer, including after a long-running
+tab refreshes X's feature switches. The script exposes a read-only page marker
+named `window.__X_PHOTO_GRID__` for developer diagnosis; it contains only the
+script version.
 
 ## Rollback
 
@@ -28,9 +29,11 @@ step.
 
 - **Carousel remains:** confirm the script is enabled for `x.com`, then fully
   reload. If the marker is absent, document-start/page-context injection failed.
-- **Marker exists but carousel remains:** X likely renamed the flag or removed
-  the legacy layout. Disable the script and open an issue with the browser,
-  manager, script version, public example URL, and sanitized console evidence.
+- **Marker exists but carousel remains:** confirm version 0.1.2 or newer is
+  installed. X may have changed the bootstrap flag, the `help/settings`
+  response, or the legacy layout. Disable the script and open an issue with the
+  browser, manager, script version, public example URL, and sanitized console
+  evidence.
 - **X page behaves unexpectedly:** disable the script, reload, and compare. If
   the behavior remains, it is not caused by the active script.
 
