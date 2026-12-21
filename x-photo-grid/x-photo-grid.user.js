@@ -1,11 +1,11 @@
 // ==UserScript==
 // @name         X Photo Grid
 // @namespace    https://github.com/roko-tech/x-photo-grid
-// @version      0.1.2
+// @version      0.1.3
 // @description  Restore X multi-photo posts to the classic 2-4 image grid.
 // @author       roko-tech
-// @homepageURL  https://github.com/roko-tech/x-photo-grid
-// @supportURL   https://github.com/roko-tech/x-photo-grid/issues
+// @homepageURL  https://github.com/roko-tech/x-userscripts/tree/main/x-photo-grid
+// @supportURL   https://github.com/roko-tech/x-userscripts/issues
 // @match        https://x.com/*
 // @match        https://twitter.com/*
 // @run-at       document-start

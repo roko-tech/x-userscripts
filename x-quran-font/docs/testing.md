@@ -3,12 +3,15 @@
 ## Automated
 
 ```shell
-node --check x-quran-font.user.js
-node --test tests/x-quran-font.test.cjs
+# from the repository root
+npm ci
+npm test
 python scripts/verify.py
 python -m unittest discover -s tests -v
 git diff --check
 ```
+
+`npm test` runs every script's tests; `node --test x-quran-font/tests/x-quran-font.test.cjs` runs only this one.
 
 CI runs all of them except `git diff --check` on Ubuntu and Windows. That check only makes sense on uncommitted changes, so run it locally before committing.
 

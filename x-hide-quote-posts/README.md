@@ -4,11 +4,11 @@
 
 Hide posts that quote someone else in X/Twitter's **For You** feed, plus the "Who to follow" block in your Home feed.
 
-[![Install userscript](https://img.shields.io/badge/Install-userscript-2f81f7?style=for-the-badge&logo=tampermonkey&logoColor=white)](https://raw.githubusercontent.com/roko-tech/x-hide-quote-posts/main/x-hide-quote-posts.user.js)
+[![Install userscript](https://img.shields.io/badge/Install-userscript-2f81f7?style=for-the-badge&logo=tampermonkey&logoColor=white)](https://raw.githubusercontent.com/roko-tech/x-userscripts/main/x-hide-quote-posts/x-hide-quote-posts.user.js)
 
-[![Version](https://img.shields.io/badge/version-1.10.0-8b5cf6)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-1.10.1-8b5cf6)](CHANGELOG.md)
 [![License](https://img.shields.io/badge/license-MIT-22c55e)](LICENSE)
-[![Test](https://github.com/roko-tech/x-hide-quote-posts/actions/workflows/test.yml/badge.svg)](https://github.com/roko-tech/x-hide-quote-posts/actions/workflows/test.yml)
+[![CI](https://github.com/roko-tech/x-userscripts/actions/workflows/ci.yml/badge.svg)](https://github.com/roko-tech/x-userscripts/actions/workflows/ci.yml)
 
 </div>
 
@@ -25,7 +25,7 @@ Hide posts that quote someone else in X/Twitter's **For You** feed, plus the "Wh
 ## Install
 
 1. Install [Violentmonkey](https://violentmonkey.github.io/) or [Tampermonkey](https://www.tampermonkey.net/).
-2. Click **[Install X: Hide Quote Posts](https://raw.githubusercontent.com/roko-tech/x-hide-quote-posts/main/x-hide-quote-posts.user.js)**.
+2. Click **[Install X: Hide Quote Posts](https://raw.githubusercontent.com/roko-tech/x-userscripts/main/x-hide-quote-posts/x-hide-quote-posts.user.js)**.
 3. Approve the installation, then reload any open X tabs.
 
 The userscript checks this repository for updates through its `@updateURL`.
@@ -76,7 +76,7 @@ The script runs entirely in the page. It makes no network requests and uses no u
 
 ## Limitations
 
-- It relies on X's page structure, which X changes without notice. If posts stop being hidden, check for an update or [open an issue](https://github.com/roko-tech/x-hide-quote-posts/issues).
+- It relies on X's page structure, which X changes without notice. If posts stop being hidden, check for an update or [open an issue](https://github.com/roko-tech/x-userscripts/issues).
 - The "Who to follow" removal isn't ported to X's redesigned layout: it matches nothing there, and the new Home feed showed no such block during testing.
 - The placeholder text is English only.
 - Quotes of deleted or unavailable posts stay visible, because they show no quoted author to compare.
@@ -84,14 +84,15 @@ The script runs entirely in the page. It makes no network requests and uses no u
 
 ## Development
 
-There is no build step. The root `.user.js` file is both the source and the installable script, and it has no dependencies. The tests use [linkedom](https://github.com/WebReflection/linkedom) to run the detection code against trimmed copies of real X post markup in [`fixtures/`](fixtures/).
+There is no build step. The `.user.js` file is both the source and the installable script, and it has no dependencies. The tests use [linkedom](https://github.com/WebReflection/linkedom) to run the detection code against trimmed copies of real X post markup in [`fixtures/`](fixtures/).
 
 ```sh
+# from the repository root
 npm ci
 npm test
 ```
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for reporting bugs and submitting changes.
+See [CONTRIBUTING.md](../CONTRIBUTING.md) for reporting bugs and submitting changes.
 
 ## License
 

@@ -8,6 +8,10 @@ It keeps one X feature flag disabled at bootstrap and when X refreshes its
 settings. It does not rebuild tweets, make network requests, store data, or
 request userscript permissions.
 
+> **Does not work on X's redesigned site (checked 2026-12-21).** X removed the
+> feature flag this script turns off, and now shows multi-photo posts as a
+> scrolling carousel. The script finds nothing to change and does no harm.
+
 ## Install
 
 1. Install [Violentmonkey](https://violentmonkey.github.io/) or
@@ -33,12 +37,13 @@ split/grid layout, and each photo should still open in X's viewer.
 
 ## Development
 
-No package installation or build step is required. Node.js 22 or newer and
-Python 3.12 or newer are used only for validation.
+No build step is required. Node.js 22 or newer and Python 3.12 or newer are
+used only for validation.
 
 ```powershell
-node --check x-photo-grid.user.js
-node --test tests/userscript.test.mjs
+# from the repository root
+npm ci
+npm test
 python scripts/verify.py
 python -m unittest discover -s tests -v
 git diff --check
@@ -49,10 +54,9 @@ The distributable artifact is the reviewed `x-photo-grid.user.js` file itself.
 ## Privacy
 
 The script runs locally, stores nothing, and sends no requests. See the
-[threat model](docs/security/threat-model.md) and [security policy](SECURITY.md)
+[threat model](docs/security/threat-model.md) and [security policy](../SECURITY.md)
 for details.
 
 ## License
 
-No license has been selected. The repository remains private and normal
-copyright restrictions apply.
+No license has been selected, so normal copyright restrictions apply.

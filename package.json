@@ -1,0 +1,11 @@
+{
+  "name": "x-userscripts",
+  "private": true,
+  "description": "Test tooling for the userscripts in this repository. The userscripts themselves have no npm dependencies.",
+  "scripts": {
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "linkedom": "0.18.15"
+  }
+}

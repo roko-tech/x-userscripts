@@ -30,7 +30,7 @@ data cleanup is required because the script stores nothing.
 
 Do not share cookies, tokens, browser profiles, private posts, or screenshots
 containing personal information in a bug report. Security issues belong in the
-private reporting channel described in [SECURITY.md](../../SECURITY.md).
+private reporting channel described in [SECURITY.md](../../../SECURITY.md).
 
 ## Privacy and permissions
 

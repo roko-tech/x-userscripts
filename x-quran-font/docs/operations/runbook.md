@@ -17,7 +17,7 @@ This is a client-side userscript. There is no service, deployment, monitoring or
 Auto-update only installs a higher `@version`, so a rollback is a new release. Restore the previous script, bump `@version` above the bad one, and ship it through a pull request:
 
 ```shell
-git show <previous-commit>:x-quran-font.user.js > x-quran-font.user.js
+git show <previous-commit>:x-quran-font/x-quran-font.user.js > x-quran-font/x-quran-font.user.js
 ```
 
 For immediate relief, disable the script in Violentmonkey. X then renders normally.

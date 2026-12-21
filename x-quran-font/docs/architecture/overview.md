@@ -6,7 +6,7 @@
 
 ## Shape
 
-One file, [`x-quran-font.user.js`](../../x-quran-font.user.js), run by a userscript manager on x.com and twitter.com at `document-start`. There is no server, no build, no stored state and no runtime dependency. [ADR-0001](decisions/0001-default-to-a-modular-monolith.md) applies only trivially: there is one module.
+One file, [`x-quran-font.user.js`](../../x-quran-font.user.js), run by a userscript manager on x.com and twitter.com at `document-start`. There is no server, no build, no stored state and no runtime dependency. The repository-wide [ADR-0001](../../../docs/architecture/decisions/0001-default-to-a-modular-monolith.md) applies only trivially: there is one module.
 
 ```mermaid
 flowchart LR
@@ -34,7 +34,7 @@ State lives in a `data-*` attribute because X rewrites `class` on re-render.
 | Post text inherits X's base text size | X | Size scales differently; adjust `FONT_SIZE` |
 | `GM_getResourceURL(name, false)` returns a `data:` URL | Violentmonkey and Tampermonkey | Font decoding fails; posts still enlarge |
 | Pinned Fontsource 5.3.0 file on jsDelivr | jsDelivr/npm (immutable versions) | Install fails to fetch the font |
-| `raw.githubusercontent.com/roko-tech/x-quran-font/main/x-quran-font.user.js` | This repository | Installed copies stop receiving updates |
+| `raw.githubusercontent.com/roko-tech/x-userscripts/main/x-quran-font/x-quran-font.user.js` | This repository | Installed copies stop receiving updates |
 
 ## Data
 

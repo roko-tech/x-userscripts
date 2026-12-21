@@ -6,12 +6,15 @@ when X changes its private state shape.
 ## Automated checks
 
 ```powershell
-node --check x-photo-grid.user.js
-node --test tests/userscript.test.mjs
+# from the repository root
+npm ci
+npm test
 python scripts/verify.py
 python -m unittest discover -s tests -v
 git diff --check
 ```
+
+`npm test` runs every script's tests; `node --test x-photo-grid/tests/userscript.test.mjs` runs only this one.
 
 Node's standard-library suite executes the distributable userscript in isolated
 page-like contexts. It proves the required Tampermonkey and Violentmonkey

@@ -6,7 +6,7 @@ Do not create ADRs for routine implementation details or easily reversible prefe
 
 ## Workflow
 
-1. Copy [0000-template.md](0000-template.md) to the next four-digit number and a short lowercase slug.
+1. Copy the repository's [ADR template](../../../../docs/architecture/decisions/0000-template.md) to the next four-digit number and a short lowercase slug.
 2. Set status to `Proposed` while discussion is active.
 3. Record the decision only after it is accepted; link the issue/RFC and evidence.
 4. If the choice changes, add a new ADR and mark the old one `Superseded by ADR-NNNN`.

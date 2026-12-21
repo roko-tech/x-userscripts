@@ -14,7 +14,7 @@ A userscript that makes Quran verses on X (Twitter) readable. Posts containing Q
 
 Requires Violentmonkey (or Tampermonkey) in a Chromium browser.
 
-1. Open **[x-quran-font.user.js (raw)](https://raw.githubusercontent.com/roko-tech/x-quran-font/main/x-quran-font.user.js)**.
+1. Open **[x-quran-font.user.js (raw)](https://raw.githubusercontent.com/roko-tech/x-userscripts/main/x-quran-font/x-quran-font.user.js)**.
 2. Click **Install** on the userscript manager's page.
 3. Reload x.com.
 
@@ -27,8 +27,9 @@ Details, settings and troubleshooting: [user guide](docs/user/README.md).
 No dependencies. You need Node.js 22 or later and Python 3.12 or later.
 
 ```shell
-node --check x-quran-font.user.js
-node --test tests/x-quran-font.test.cjs
+# from the repository root
+npm ci
+npm test
 python scripts/verify.py
 python -m unittest discover -s tests -v
 git diff --check
@@ -41,7 +42,7 @@ Changes: bump `@version`, add a [changelog](CHANGELOG.md) entry, and repeat the 
 - [Product brief](docs/product/brief.md) and [architecture](docs/architecture/overview.md)
 - [ADR-0002: load the font from its bytes](docs/architecture/decisions/0002-load-the-font-from-its-bytes.md)
 - [Testing](docs/testing.md) and [threat model](docs/security/threat-model.md)
-- Full map: [docs/README.md](docs/README.md)
+- Repository-wide docs: [docs/README.md](../docs/README.md)
 
 ## License
 
