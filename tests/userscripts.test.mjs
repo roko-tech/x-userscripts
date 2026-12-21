@@ -32,10 +32,10 @@ test("finds every userscript", () => {
   assert.deepEqual(scripts.sort(), [
     "twitter-direct/twitter-direct.user.js",
     "twitter-media-downloader/twitter-media-downloader.user.js",
-    "video-quality-fixer/video-quality-fixer.user.js",
     "x-hide-quote-posts/x-hide-quote-posts.user.js",
     "x-photo-grid/x-photo-grid.user.js",
     "x-quran-font/x-quran-font.user.js",
+    "x-video-quality/x-video-quality.user.js",
   ]);
 });
 

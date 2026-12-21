@@ -24,7 +24,7 @@ Documentation is part of the product. Keep each fact in one authoritative place 
 
 ## Script documentation
 
-Each script's folder is the source of truth for that script: [X: Hide Quote Posts](../x-hide-quote-posts/README.md), [X Quran Font](../x-quran-font/README.md), [X Photo Grid](../x-photo-grid/README.md), [Twitter Direct](../twitter-direct/README.md), [Twitter Media Downloader](../twitter-media-downloader/README.md) and [Video Quality Fixer](../video-quality-fixer/README.md). The documents above cover the repository as a whole.
+Each script's folder is the source of truth for that script: [X: Hide Quote Posts](../x-hide-quote-posts/README.md), [X Quran Font](../x-quran-font/README.md), [X Photo Grid](../x-photo-grid/README.md), [Twitter Direct](../twitter-direct/README.md), [Twitter Media Downloader](../twitter-media-downloader/README.md) and [X Video Quality](../x-video-quality/README.md). The documents above cover the repository as a whole.
 
 ## Documentation rules
 

@@ -42,4 +42,4 @@ Properties that must hold:
 | A script bug breaks X or acts on the wrong post | Tests per script, live checks before release, rollback by a higher version, disable in the manager | Low |
 | A test dependency is compromised | linkedom runs only in tests and is never shipped. Lockfile pinned; Dependabot watches npm; CI installs with `--ignore-scripts` | Low |
 | Secrets or personal data committed | None are needed. History uses the owner's GitHub noreply address. Secret scanning when available | Low |
-| Publishing code the license does not allow | Third-party notices stay in place. Video Quality Fixer has no license and is kept only while the repository is private; AGENTS.md and its README require removing it from history before going public | Medium while it is in the repository: making the repository public would publish it |
+| Publishing code the license does not allow | Third-party notices stay in place. The deleted patched copy of Video Quality Fixer (no license) is still in the history; AGENTS.md requires rewriting the history before going public | Medium until the history is rewritten: making the repository public would publish it |
