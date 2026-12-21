@@ -23,5 +23,5 @@ The scripts stay independent: no shared code, no build step. Each `.user.js` fil
 
 - Install and update links change to `raw.githubusercontent.com/roko-tech/x-userscripts/main/<folder>/<file>`. Installed copies only move when they install a version whose `@updateURL` points here, so each former repository needs one last release that points here, published after this repository serves that same version. `@name` and `@namespace` stay unchanged, so managers keep treating each script as the same one.
 - Raw links only work for anonymous managers while the repository is public.
-- Licenses differ per folder (MIT, GPL-3.0, none). Video Quality Fixer's author states no license. Its patched copy is kept here at the owner's request while the repository is private, and must be removed before the repository is made public, unless the author grants a license.
+- Licenses differ per folder (MIT, GPL-3.0, none). Video Quality Fixer's author states no license. Its patched copy is kept here at the owner's request while the repository is private, and must be removed from the repository's history (deleting the folder in a new commit is not enough) before the repository is made public, unless the author grants a license.
 - A push to `main` can ship several scripts at once; each still needs its own `@version` bump to reach installed copies.

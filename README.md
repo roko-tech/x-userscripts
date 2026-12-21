@@ -38,4 +38,4 @@ git diff --check
 
 Each folder carries its own license: MIT for X: Hide Quote Posts, X Quran Font and Twitter Media Downloader, and GPL-3.0 for Twitter Direct. X Photo Grid has no license selected, so normal copyright applies. So do files outside these folders.
 
-Video Quality Fixer's author states no license. Its folder must be removed before this repository is made public, unless the author grants one.
+Video Quality Fixer's author states no license. Unless the author grants one, its folder must be removed from the repository's history (deleting the folder in a new commit is not enough) before this repository is made public.
