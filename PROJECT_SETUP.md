@@ -48,15 +48,15 @@ Complete this checklist in the first pull request created from the template. Kee
 
 - [x] Replace or confirm `.github/CODEOWNERS` ownership. @rokogan.
 - [x] Run `python scripts/github_settings.py --apply` to apply the label, merge, Actions, and Dependabot baseline, then set project-specific topics. Applied and read back; topics set.
-- [ ] Enable branch rules from `.github/rulesets/main.json` or equivalent organization rules. Pending: needs a first CI run, which needs the repository public.
-- [ ] Require the real CI checks and conversation resolution before merge. Pending, with the ruleset.
-- [ ] Enable Dependabot alerts/updates and secret scanning or push protection when the plan supports them. Dependabot alerts and updates are on; secret scanning and push protection pending until public.
+- [x] Enable branch rules from `.github/rulesets/main.json` or equivalent organization rules. Imported after the first green run.
+- [x] Require the real CI checks and conversation resolution before merge. Part of the ruleset.
+- [x] Enable Dependabot alerts/updates and secret scanning or push protection when the plan supports them. All on since the repository went public.
 - [x] Restrict Actions permissions and environments to least privilege. Read-only token, GitHub-owned actions, SHA pinning required.
 - [x] Connect optional AI review only after `AGENTS.md` contains project-specific review rules. Not connected; `AGENTS.md` has the review rules.
 
 ## 8. Protect users and data
 
-- [x] Define the private security-reporting contact in `SECURITY.md`. Private vulnerability reporting, once enabled (see github-governance.md).
+- [x] Define the private security-reporting contact in `SECURITY.md`. Private vulnerability reporting is on.
 - [x] Classify collected data, retention, deletion, export, and audit requirements. The scripts collect nothing; local settings are described in the threat model.
 - [x] Add authentication/authorization tests if identities or permissions exist. Not applicable: no identities or permissions.
 - [x] Confirm that logs, telemetry, prompts, fixtures, and AI tools receive no unapproved sensitive data. Fixtures are trimmed public markup; history uses the GitHub noreply address; gitleaks found nothing.
@@ -64,7 +64,7 @@ Complete this checklist in the first pull request created from the template. Kee
 ## 9. Prove readiness
 
 - [x] Run every documented local command from a clean checkout. Fresh clone of `d5d7cd5` on Windows: 58/58 tests, validator and unit tests pass.
-- [ ] Verify CI on the supported operating systems. Pending: jobs refused while private (Actions billing).
+- [x] Verify CI on the supported operating systems. Ubuntu and Windows, once public.
 - [ ] Exercise the primary workflow like a real user in the intended runtime. Pending: install from this repository and the update from each former repository, after going public.
 - [x] Record known limitations and untested surfaces honestly. [testing.md](docs/testing.md#not-yet-checked) and each folder's README.
 - [ ] Review [docs/release-checklist.md](docs/release-checklist.md) before the first release. Pending, before the redirect releases.

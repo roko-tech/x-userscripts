@@ -15,8 +15,6 @@ Userscripts for X (Twitter), in one place. Each script lives in its own folder w
 
 To install one, add [Violentmonkey](https://violentmonkey.github.io/) or [Tampermonkey](https://www.tampermonkey.net/) to your browser, click the script's **Install** button, approve, and reload x.com. More in the [user guide](docs/user/README.md).
 
-> The **Install** buttons work only once this repository is public. While it is private, GitHub answers raw file links with 404. Until then, install a script by hand: in Violentmonkey, click **+** then **New**, replace the template with the file's contents, and save.
-
 ## How updates work
 
 - The scripts made here point `@updateURL` at their own file on `main`, so every push to `main` reaches every installed copy at the manager's next update check.
@@ -39,5 +37,3 @@ git diff --check
 ## Licenses
 
 Each folder carries its own license: MIT for X: Hide Quote Posts, X Quran Font and Twitter Media Downloader, and GPL-3.0 for Twitter Direct. X Photo Grid and X Video Quality have no license selected, so normal copyright applies. So do files outside these folders.
-
-An earlier patched copy of yuhaofe's Video Quality Fixer, whose author states no license, was removed on 2026-12-21 but is still in this repository's history (`video-quality-fixer/`). Unless that author grants a license, the history must be rewritten to drop it before this repository is made public.

@@ -23,12 +23,12 @@ Replace `.github/CODEOWNERS` with real accountable owners. Code ownership improv
 
 | Control | State | Evidence |
 | --- | --- | --- |
-| Visibility | Private for now. Raw install links and the planned update-link move need it public. The deleted `video-quality-fixer/` (no license) is still in the history, which must be rewritten first | `gh api repos/roko-tech/x-userscripts --jq .visibility` |
+| Visibility | Public since 2026-12-21, so raw install and update links work. The history was rewritten first, without `video-quality-fixer/` (no license); the earlier repository is kept private as `roko-tech/x-userscripts-old` | `gh api repos/roko-tech/x-userscripts --jq .visibility` |
 | Merge, labels, Actions, Dependabot | Match the baseline; topics set | `python scripts/github_settings.py` reports no differences |
 | Dependabot | Alerts on; updates for GitHub Actions and npm | `.github/dependabot.yml` |
-| CI | Not running yet. Private, GitHub refuses to start the jobs because of the organization's Actions billing (run on `d5d7cd5`). Public repositories get free minutes | All commands passed in a fresh clone on Windows instead |
-| Branch ruleset | Not imported. It needs the CI check names from a first run | `.github/rulesets/main.json` is ready |
-| Secret scanning, private vulnerability reporting | Not enabled. Earlier repositories got HTTP 422 while private; enable them after going public | |
+| CI | Runs on every push to `main` and every pull request, on Ubuntu and Windows. While private, GitHub refused to start the jobs (Actions billing) | The Actions tab |
+| Branch ruleset | Imported from `.github/rulesets/main.json` after the first green run: `main` takes changes only through pull requests with passing CI | `gh api repos/roko-tech/x-userscripts/rulesets` |
+| Secret scanning, private vulnerability reporting | Secret scanning, push protection and private vulnerability reporting are on | `gh api repos/roko-tech/x-userscripts --jq .security_and_analysis` |
 
 ## Default-branch rules
 
