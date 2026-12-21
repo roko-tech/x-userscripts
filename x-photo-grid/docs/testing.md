@@ -52,11 +52,16 @@ x.com page by running the script's code, not installed through Violentmonkey.
 
 - 2, 3 and 4 photo posts became 16:9 grids in the Following timeline, in search
   results and on a post's own page.
-- Every visible grid cell's center hit its own photo link. Clicking the second
-  photo of a 3-photo grid opened X's viewer at `/photo/2`.
-- 54 posts mixing photos and video, and posts with 5 to 20 photos, kept the
-  carousel.
-- Not seen live, checked only with test markup: a quoted post with 2 to 4
-  photos, and a photo showing a badge such as ALT.
+- On a post's quotes page, 6 quote cards embedding a 2-photo post showed it
+  as a grid inside the card.
+- Every grid cell's center hit its own photo link: 2, 3 and 4 photo grids, and
+  the quote cards. Clicking the second photo of a 3-photo grid opened X's
+  viewer at `/photo/2`.
+- 54 posts mixing photos and video, 3 of them with GIFs, and posts with 5 to 20
+  photos kept the carousel. GIF slides, like video slides, have no `/photo/N`
+  link.
+- On a profile's Media tab the stylesheet matched nothing.
+- Not seen live, checked only with test markup: a photo showing a badge such
+  as ALT.
 - Not done: installing through Violentmonkey and loading x.com fresh with the
   script in place.
