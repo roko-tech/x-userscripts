@@ -25,6 +25,8 @@
 // ==/UserScript==
 /* jshint esversion: 8 */
 // Local patch 1.27.1 (2026-12-21): download buttons work again on X's redesigned site (marked "Local patch" below).
+// Earlier local changes, kept: @match https://x.com/* (upstream 1.27 matches only twitter.com), and sturdier
+// reading of X's TweetDetail response (marked below).
 // Upstream's next release (1.28 or later) replaces this copy through @updateURL when auto-update is on.
 
 const filename = 'twitter_{user-name}(@{user-id})_{date-time}_{status-id}_{file-type}';
@@ -284,36 +286,36 @@ const TMD = (function () {
     fetchJson: async function (status_id) {
       let base_url = `https://${host}/i/api/graphql/NmCeCgkVlsRGS1cAwqtgmw/TweetDetail`;
       let variables = {
-        "focalTweetId": status_id,
-        "with_rux_injections": false,
-        "includePromotedContent": true,
-        "withCommunity": true,
-        "withQuickPromoteEligibilityTweetFields": true,
-        "withBirdwatchNotes": true,
-        "withVoice": true,
-        "withV2Timeline": true
+        "focalTweetId":status_id,
+        "with_rux_injections":false,
+        "includePromotedContent":true,
+        "withCommunity":true,
+        "withQuickPromoteEligibilityTweetFields":true,
+        "withBirdwatchNotes":true,
+        "withVoice":true,
+        "withV2Timeline":true
       };
       let features = {
-        "rweb_lists_timeline_redesign_enabled": true,
-        "responsive_web_graphql_exclude_directive_enabled": true,
-        "verified_phone_label_enabled": false,
-        "creator_subscriptions_tweet_preview_api_enabled": true,
-        "responsive_web_graphql_timeline_navigation_enabled": true,
-        "responsive_web_graphql_skip_user_profile_image_extensions_enabled": false,
-        "tweetypie_unmention_optimization_enabled": true,
-        "responsive_web_edit_tweet_api_enabled": true,
-        "graphql_is_translatable_rweb_tweet_is_translatable_enabled": true,
-        "view_counts_everywhere_api_enabled": true,
-        "longform_notetweets_consumption_enabled": true,
-        "responsive_web_twitter_article_tweet_consumption_enabled": false,
-        "tweet_awards_web_tipping_enabled": false,
-        "freedom_of_speech_not_reach_fetch_enabled": true,
-        "standardized_nudges_misinfo": true,
-        "tweet_with_visibility_results_prefer_gql_limited_actions_policy_enabled": true,
-        "longform_notetweets_rich_text_read_enabled": true,
-        "longform_notetweets_inline_media_enabled": true,
-        "responsive_web_media_download_video_enabled": false,
-        "responsive_web_enhance_cards_enabled": false
+        "rweb_lists_timeline_redesign_enabled":true,
+        "responsive_web_graphql_exclude_directive_enabled":true,
+        "verified_phone_label_enabled":false,
+        "creator_subscriptions_tweet_preview_api_enabled":true,
+        "responsive_web_graphql_timeline_navigation_enabled":true,
+        "responsive_web_graphql_skip_user_profile_image_extensions_enabled":false,
+        "tweetypie_unmention_optimization_enabled":true,
+        "responsive_web_edit_tweet_api_enabled":true,
+        "graphql_is_translatable_rweb_tweet_is_translatable_enabled":true,
+        "view_counts_everywhere_api_enabled":true,
+        "longform_notetweets_consumption_enabled":true,
+        "responsive_web_twitter_article_tweet_consumption_enabled":false,
+        "tweet_awards_web_tipping_enabled":false,
+        "freedom_of_speech_not_reach_fetch_enabled":true,
+        "standardized_nudges_misinfo":true,
+        "tweet_with_visibility_results_prefer_gql_limited_actions_policy_enabled":true,
+        "longform_notetweets_rich_text_read_enabled":true,
+        "longform_notetweets_inline_media_enabled":true,
+        "responsive_web_media_download_video_enabled":false,
+        "responsive_web_enhance_cards_enabled":false
       };
       let url = encodeURI(`${base_url}?variables=${JSON.stringify(variables)}&features=${JSON.stringify(features)}`);
       let cookies = this.getCookie();
@@ -325,6 +327,7 @@ const TMD = (function () {
       };
       if (cookies.ct0.length == 32) headers['x-guest-token'] = cookies.gt;
       let tweet_detail = await fetch(url, {headers: headers}).then(result => result.json());
+      // Local patch (earlier): find the instruction that has entries instead of assuming the first, and fail clearly.
       let instructions = tweet_detail?.data?.threaded_conversation_with_injections_v2?.instructions;
       let entries = instructions?.find(i => i.entries)?.entries || [];
       let tweet_entrie = entries.find(n => n.entryId == `tweet-${status_id}`);

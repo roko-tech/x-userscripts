@@ -12,7 +12,7 @@ After X's redesign (December 2026), upstream 1.27 found only some media posts. O
 - adds the per-photo buttons only for the post's own photos;
 - puts buttons on the profile Media grid's new tiles, and positions them inside each tile.
 
-Downloading itself is upstream's code; X's API it uses still answers in the format it expects.
+The copy also keeps two earlier local changes that were already in the installed 1.27, also marked: `@match https://x.com/*` (upstream 1.27 matches only `twitter.com`), and sturdier reading of X's TweetDetail response, which the download path uses. The rest of the download code is upstream's, and X's API still answers in the format it expects.
 
 ## Install and updates
 
