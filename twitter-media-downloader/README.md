@@ -1,5 +1,7 @@
 # Twitter Media Downloader (patched)
 
+[![Install userscript](https://img.shields.io/badge/Install-userscript-2f81f7?style=for-the-badge&logo=tampermonkey&logoColor=white)](https://raw.githubusercontent.com/roko-tech/x-userscripts/main/twitter-media-downloader/twitter-media-downloader.user.js)
+
 [Twitter Media Downloader](https://greasyfork.org/scripts/423001-twitter-media-downloader) by AMANE adds a download button to posts with photos or videos. This folder holds a patched copy, 1.27.1, that works on X's redesigned site.
 
 ## Why a patched copy

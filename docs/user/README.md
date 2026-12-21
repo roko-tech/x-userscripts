@@ -3,7 +3,7 @@
 ## Install
 
 1. Add [Violentmonkey](https://violentmonkey.github.io/) or [Tampermonkey](https://www.tampermonkey.net/) to your browser.
-2. Open the script's **Install** link in the [README](../../README.md#scripts) and approve the installation.
+2. Click the script's **Install** button in the [README](../../README.md#scripts) and approve the installation. The buttons work only once the repository is public; until then, paste the script into a new Violentmonkey script by hand.
 3. Reload any open x.com tabs.
 
 Each script's folder explains its settings and limits.

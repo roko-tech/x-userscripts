@@ -10,3 +10,5 @@ Repository-level changes are documented here, following [Keep a Changelog](https
 - `npm test` runs every script's tests; CI runs them, the repository validator and its tests on Ubuntu and Windows.
 - `tests/userscripts.test.mjs` checks every userscript's metadata, and that update links match each file's path.
 - The owner's patched Video Quality Fixer 0.3.2, kept only while the repository is private: its author states no license.
+- An **Install** button for every script in the README and on each script's page, except Video Quality Fixer, which can't be published. The buttons work once the repository is public.
+- X Photo Grid 0.2.0, rebuilt for X's redesigned site: one stylesheet shows 2 to 4 photo carousels as the classic grid.

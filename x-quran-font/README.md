@@ -1,5 +1,7 @@
 # X Quran Font
 
+[![Install userscript](https://img.shields.io/badge/Install-userscript-2f81f7?style=for-the-badge&logo=tampermonkey&logoColor=white)](https://raw.githubusercontent.com/roko-tech/x-userscripts/main/x-quran-font/x-quran-font.user.js)
+
 A userscript that makes Quran verses on X (Twitter) readable. Posts containing Quran text are shown in a Naskh font (Scheherazade New), 1.5× larger and with taller lines, so the diacritics no longer collide. Other posts are left untouched.
 
 ![Same verses in X's default font and in the fonts that were considered](docs/user/font-comparison.jpg)

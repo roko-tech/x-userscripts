@@ -4,16 +4,18 @@ Userscripts for X (Twitter), in one place. Each script lives in its own folder w
 
 ## Scripts
 
-| Script | What it does | Version | Status |
+| Script | What it does | Version | Install |
 | --- | --- | --- | --- |
-| [X: Hide Quote Posts](x-hide-quote-posts/README.md) | Collapses posts in **For You** that quote someone else, and can hide posts you already scrolled past | 1.10.1 | Works on X's redesigned site. [Install](https://raw.githubusercontent.com/roko-tech/x-userscripts/main/x-hide-quote-posts/x-hide-quote-posts.user.js) |
-| [X Quran Font](x-quran-font/README.md) | Shows posts with Quran verses in a larger Naskh font, so the diacritics are readable | 1.0.4 | Works on X's redesigned site. [Install](https://raw.githubusercontent.com/roko-tech/x-userscripts/main/x-quran-font/x-quran-font.user.js) |
-| [X Photo Grid](x-photo-grid/README.md) | Restored the classic grid for posts with 2 to 4 photos | 0.1.3 | Does nothing since X's December 2026 redesign |
-| [Twitter Direct](twitter-direct/README.md) (patched) | Replaces `t.co` links with the real URLs | 3.2.1.1 | Patched copy of chocolateboy's script. [Install](https://raw.githubusercontent.com/roko-tech/x-userscripts/main/twitter-direct/twitter-direct.user.js) |
-| [Twitter Media Downloader](twitter-media-downloader/README.md) (patched) | Adds download buttons to photo and video posts | 1.27.1 | Patched copy of AMANE's script. [Install](https://raw.githubusercontent.com/roko-tech/x-userscripts/main/twitter-media-downloader/twitter-media-downloader.user.js) |
-| [Video Quality Fixer for X](video-quality-fixer/README.md) (patched) | Plays videos at the highest quality, or a chosen cap | 0.3.2 | Patched copy of yuhaofe's script. No license: kept only while this repository is private |
+| [X: Hide Quote Posts](x-hide-quote-posts/README.md) | Collapses posts in **For You** that quote someone else, and can hide posts you already scrolled past | 1.10.1 | [![Install userscript](https://img.shields.io/badge/Install-userscript-2f81f7?style=for-the-badge&logo=tampermonkey&logoColor=white)](https://raw.githubusercontent.com/roko-tech/x-userscripts/main/x-hide-quote-posts/x-hide-quote-posts.user.js) |
+| [X Quran Font](x-quran-font/README.md) | Shows posts with Quran verses in a larger Naskh font, so the diacritics are readable | 1.0.4 | [![Install userscript](https://img.shields.io/badge/Install-userscript-2f81f7?style=for-the-badge&logo=tampermonkey&logoColor=white)](https://raw.githubusercontent.com/roko-tech/x-userscripts/main/x-quran-font/x-quran-font.user.js) |
+| [X Photo Grid](x-photo-grid/README.md) | Shows posts with 2 to 4 photos as the classic grid instead of a sideways carousel | 0.2.0 | [![Install userscript](https://img.shields.io/badge/Install-userscript-2f81f7?style=for-the-badge&logo=tampermonkey&logoColor=white)](https://raw.githubusercontent.com/roko-tech/x-userscripts/main/x-photo-grid/x-photo-grid.user.js) |
+| [Twitter Direct](twitter-direct/README.md) (patched) | Replaces `t.co` links with the real URLs. Patched copy of chocolateboy's script | 3.2.1.1 | [![Install userscript](https://img.shields.io/badge/Install-userscript-2f81f7?style=for-the-badge&logo=tampermonkey&logoColor=white)](https://raw.githubusercontent.com/roko-tech/x-userscripts/main/twitter-direct/twitter-direct.user.js) |
+| [Twitter Media Downloader](twitter-media-downloader/README.md) (patched) | Adds download buttons to photo and video posts. Patched copy of AMANE's script | 1.27.1 | [![Install userscript](https://img.shields.io/badge/Install-userscript-2f81f7?style=for-the-badge&logo=tampermonkey&logoColor=white)](https://raw.githubusercontent.com/roko-tech/x-userscripts/main/twitter-media-downloader/twitter-media-downloader.user.js) |
+| [Video Quality Fixer for X](video-quality-fixer/README.md) (patched) | Plays videos at the highest quality, or a chosen cap. Patched copy of yuhaofe's script | 0.3.2 | No button: its author gives no license, so it can't be published. [Install it by hand](video-quality-fixer/README.md#install-and-updates) |
 
-To install one, add [Violentmonkey](https://violentmonkey.github.io/) or [Tampermonkey](https://www.tampermonkey.net/) to your browser, click its **Install** link, approve, and reload x.com. More in the [user guide](docs/user/README.md).
+To install one, add [Violentmonkey](https://violentmonkey.github.io/) or [Tampermonkey](https://www.tampermonkey.net/) to your browser, click the script's **Install** button, approve, and reload x.com. More in the [user guide](docs/user/README.md).
+
+> The **Install** buttons work only once this repository is public. While it is private, GitHub answers raw file links with 404. Until then, install a script by hand: in Violentmonkey, click **+** then **New**, replace the template with the file's contents, and save.
 
 ## How updates work
 

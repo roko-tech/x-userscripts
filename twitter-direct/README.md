@@ -1,5 +1,7 @@
 # Twitter Direct (patched)
 
+[![Install userscript](https://img.shields.io/badge/Install-userscript-2f81f7?style=for-the-badge&logo=tampermonkey&logoColor=white)](https://raw.githubusercontent.com/roko-tech/x-userscripts/main/twitter-direct/twitter-direct.user.js)
+
 [Twitter Direct](https://greasyfork.org/scripts/404632-twitter-direct) by chocolateboy replaces X's `t.co` tracking links with the real URLs. This folder holds a patched copy, 3.2.1.1, that works on X's redesigned site.
 
 ## Why a patched copy
