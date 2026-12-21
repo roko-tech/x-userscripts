@@ -2,45 +2,61 @@
 
 - Status: Current
 - Owner: `@rokogan`
-- Last reviewed: 2026-08-30
+- Last reviewed: 2026-12-21
 
 ## System context
 
 ```mermaid
 flowchart LR
     User[Desktop X user] --> Manager[Userscript manager]
-    Manager -->|document-start, page context| Script[X Photo Grid]
-    Script -->|keeps one feature flag false| X[X web application]
-    X -->|renders its native legacy grid| User
+    Manager -->|document-start| Script[X Photo Grid]
+    Script -->|adds one stylesheet| Page[X page]
+    Page -->|2-4 photo carousels shown as a grid| User
 ```
 
-The only runtime artifact is `x-photo-grid.user.js`. Violentmonkey or
-Tampermonkey injects it into a top-level X page before X assigns
-`window.__INITIAL_STATE__`.
+The only runtime artifact is `x-photo-grid.user.js`. At `document-start` it
+adds one `<style id="x-photo-grid">` element to the page and ends. The browser
+applies the rules to carousels as X renders them, including after X's in-page
+navigation.
 
-## Runtime behavior
+## X's carousel
 
-1. The script installs a getter/setter for `window.__INITIAL_STATE__`.
-2. When X assigns its bootstrap state, the script finds the default and
-   per-user feature configurations.
-3. It changes only `rweb_media_carousel_enabled.value` to `false`.
-4. It intercepts reads of X's own `help/settings` response and applies the same
-   one-flag change if X refreshes feature switches during a long-running tab.
-5. X reads the resulting state and renders the legacy multi-photo grid itself.
-6. If either private contract is unavailable, the script leaves that path
-   unchanged.
+On X's redesigned site (December 2026) a post's media is shaped like this:
 
-There is no server, build output, background process, database, configuration,
-secret, log, telemetry, or owned persistent state. X's DOM, links, viewer, and
-media remain owned by X.
+```text
+div[style*="padding-bottom"]               box: its padding sets the height
+  div                                      absolutely positioned filler
+    div[style*="--x-carousel-bleed-limit"] carousel
+      div                                  bleed: negative margins into the gutters
+        div                                scroller: horizontal flex, one slide per item
+          div[style*="aspect-ratio"]       slide
+            div
+              div                          link wrapper
+                a[href$="/photo/N"]        N: the item's position among the post's media
+                  img
+              div                          badge layer, absolutely positioned
+      div                                  previous button
+      div                                  next button
+```
 
-## Boundaries and dependencies
+A video slide has no `/photo/N` link. The same shape is used in the timeline,
+on a post's own page and inside quoted posts.
 
-The browser page is an untrusted external boundary. The script neither parses
-user content nor sends it elsewhere. Its sole compatibility dependency is X's
-private bootstrap state shape, settings endpoint, XHR response handling, and
-legacy flag behavior. The test suite uses Node's built-in test and VM modules;
-repository validation uses the Python standard library.
+## Rules
 
-The current architecture choice is recorded in
-[ADR-0002](decisions/0002-preserve-flag-across-settings-refreshes.md).
+Every rule applies only to a carousel with 2 to 4 slides and links to photo 1
+to N, so every slide is a photo. CSS cannot nest `:has()`, so each rule repeats
+that test from its own element.
+
+1. The box gets `padding-bottom: 56.25%`, the classic 16:9.
+2. The previous and next buttons are hidden, and the bleed loses its margins.
+3. The scroller becomes a two-column grid with 2 px gaps and rounded corners.
+   With 3 photos, the first spans both rows.
+4. The slide, its first `div`, the link wrapper, the link and the image fill
+   their cell; the image keeps `object-fit: cover`. The badge layer is left
+   alone, so it can't cover the photo link.
+
+There is no server, build output, background process, storage, configuration,
+secret, log or telemetry. X's elements, links, viewer and media remain owned
+by X. The current choice is recorded in
+[ADR-0003](decisions/0003-style-x-carousel-as-grid.md).

@@ -20,7 +20,7 @@ CI runs all of them except `git diff --check` on Ubuntu and Windows. `npm test` 
 | [tests/userscripts.test.mjs](../tests/userscripts.test.mjs) | Every `.user.js` parses and has `@name`, `@namespace` and `@version`. For the owner's scripts, update links equal the file's raw path on `main`, and the folder's changelog mentions the current version |
 | [x-hide-quote-posts/x-hide-quote-posts.test.cjs](../x-hide-quote-posts/x-hide-quote-posts.test.cjs) | Quote detection, seen posts and J/K handling against trimmed copies of X's markup in `fixtures/` |
 | [x-quran-font/tests/x-quran-font.test.cjs](../x-quran-font/tests/x-quran-font.test.cjs) | Which posts are marked, font loading from bytes, one scan per frame ([details](../x-quran-font/docs/testing.md)) |
-| [x-photo-grid/tests/userscript.test.mjs](../x-photo-grid/tests/userscript.test.mjs) | Flag handling and fail-closed behavior ([details](../x-photo-grid/docs/testing.md)) |
+| [x-photo-grid/tests/userscript.test.mjs](../x-photo-grid/tests/userscript.test.mjs) | Which carousels become a grid and what each rule styles, on markup shaped like X's ([details](../x-photo-grid/docs/testing.md)) |
 | [twitter-direct/twitter-direct.test.cjs](../twitter-direct/twitter-direct.test.cjs) | `t.co` replacement in `fetch` responses shaped like X's new API, and that other responses pass through |
 | [twitter-media-downloader/twitter-media-downloader.test.cjs](../twitter-media-downloader/twitter-media-downloader.test.cjs) | Button placement on markup trimmed from X's redesigned site |
 | [video-quality-fixer/video-quality-fixer.test.cjs](../video-quality-fixer/video-quality-fixer.test.cjs) | Which variant of an HLS master playlist each quality setting keeps |

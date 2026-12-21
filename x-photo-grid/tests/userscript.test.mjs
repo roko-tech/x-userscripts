@@ -2,134 +2,147 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import vm from "node:vm";
+import { parseHTML } from "linkedom";
 
 const script = readFileSync(
   new URL("../x-photo-grid.user.js", import.meta.url),
   "utf8",
 );
 
-function runUserscript(window = {}) {
-  vm.runInNewContext(script, { window });
-  return window;
+// Markup shaped like X's media carousel on the redesigned site (checked live
+// 2026-12-21), trimmed to the elements and attributes the script relies on.
+// A photo slide links to /photo/N, N being its position among all the post's
+// media. A video slide has no such link.
+function slide(kind, position) {
+  const media =
+    kind === "photo"
+      ? `<a href="/someone/status/1/photo/${position}" aria-label="Image"><img alt="Image" src="photo.jpg"></a>`
+      : `<video poster="poster.jpg"></video><img alt="" src="poster.jpg">`;
+  return `<div class="slide" style="aspect-ratio: 0.8 / 1"><div class="slide-inner"><div class="link-wrapper" data-slot="xds-context-menu-trigger">${media}</div><div class="badges"></div></div></div>`;
 }
 
-function stateWithFlags(defaultValue = true, userValue = true) {
-  return {
-    featureSwitch: {
-      defaultConfig: {
-        rweb_media_carousel_enabled: { value: defaultValue },
-        unrelated_flag: { value: true },
-      },
-      user: {
-        config: {
-          rweb_media_carousel_enabled: { value: userValue },
-        },
-      },
-    },
-  };
+function carousel(kinds) {
+  return `<div class="box" style="padding-bottom: calc(69.9395% - 2.798px)"><div class="fill"><div class="carousel" style="--x-carousel-bleed-limit-start: 372px; --x-carousel-bleed-limit-end: 492px;"><div class="bleed"><div class="scroller" data-scroll-fade="end">${kinds
+    .map((kind, index) => slide(kind, index + 1))
+    .join("")}</div></div><div class="previous" inert><button aria-label="Previous media"></button></div><div class="next"><button aria-label="Next media"></button></div></div></div></div>`;
 }
 
-class FakeXMLHttpRequest {
-  constructor(responseURL, responseText) {
-    this.responseURL = responseURL;
-    this.storedResponseText = responseText;
+function post(media, quoted = "") {
+  return `<div role="article" data-href="/someone/status/1"><article role="none"><div id="post-attachments">${media}${quoted}</div></article></div>`;
+}
+
+function quote(media) {
+  return `<div data-slot="embedded-tweet-frame"><div role="article" data-href="/other/status/2"><article role="none"><div id="quote-attachments">${media}</div></article></div></div>`;
+}
+
+const singlePhoto = `<div class="box" style="padding-bottom: 56%"><div class="fill"><a href="/someone/status/1/photo/1"><img alt="Image" src="photo.jpg"></a></div></div>`;
+
+function load(body) {
+  const { document } = parseHTML(
+    `<!DOCTYPE html><html><head></head><body>${body}</body></html>`,
+  );
+  const before = document.body.innerHTML;
+  vm.runInNewContext(script, { document });
+  const style = document.getElementById("x-photo-grid");
+  const rules = style.textContent
+    .split("}")
+    .map((rule) => rule.trim())
+    .filter(Boolean)
+    .map((rule) => {
+      const [selector, declarations] = rule.split("{");
+      return { selector: selector.trim(), declarations: declarations.trim() };
+    });
+  // The declarations of every rule that matches an element.
+  const styled = (element) =>
+    rules
+      .filter(({ selector }) => element.matches(selector))
+      .map(({ declarations }) => declarations)
+      .join(" ");
+  return { before, document, style, styled };
+}
+
+const photos = (count) => Array(count).fill("photo");
+
+test("adds one style element and changes nothing else", () => {
+  const { before, document, style } = load(post(carousel(photos(2))));
+
+  assert.equal(document.querySelectorAll("style").length, 1);
+  assert.equal(style.parentNode, document.documentElement);
+  assert.equal(document.body.innerHTML, before);
+});
+
+for (const count of [2, 3, 4]) {
+  test(`${count} photos become a 16:9 grid without the carousel buttons`, () => {
+    const { document, styled } = load(post(carousel(photos(count))));
+
+    assert.match(styled(document.querySelector(".box")), /padding-bottom: 56\.25% !important/);
+    assert.match(styled(document.querySelector(".scroller")), /display: grid !important/);
+    assert.match(styled(document.querySelector(".bleed")), /margin: 0 !important/);
+    assert.match(styled(document.querySelector(".previous")), /display: none !important/);
+    assert.match(styled(document.querySelector(".next")), /display: none !important/);
+    for (const element of document.querySelectorAll(".slide")) {
+      assert.match(styled(element), /aspect-ratio: auto !important/);
+    }
+  });
+}
+
+test("in a 3-photo grid the first photo takes the whole left column", () => {
+  const { document, styled } = load(post(carousel(photos(3))));
+  const [first, ...others] = document.querySelectorAll(".slide");
+
+  assert.match(styled(first), /grid-row: span 2/);
+  for (const element of others) {
+    assert.doesNotMatch(styled(element), /grid-row/);
   }
+
+  const four = load(post(carousel(photos(4))));
+  assert.doesNotMatch(four.styled(four.document.querySelector(".slide")), /grid-row/);
+});
+
+test("only the photo link fills a cell, not the badge layer above it", () => {
+  // The badge layer sits on top of the photo. Stretching it would catch
+  // clicks meant for the photo, which then open the post instead of X's viewer.
+  const { document, styled } = load(post(carousel(photos(2))));
+
+  for (const selector of [".slide-inner", ".link-wrapper", "a", "img"]) {
+    assert.match(styled(document.querySelector(selector)), /height: 100% !important/, selector);
+  }
+  assert.equal(styled(document.querySelector(".badges")), "");
+});
+
+test("a quoted post's photos become a grid too", () => {
+  const { document, styled } = load(post("", quote(carousel(photos(2)))));
+
+  assert.match(styled(document.querySelector(".scroller")), /display: grid/);
+  assert.match(styled(document.querySelector(".box")), /padding-bottom: 56\.25%/);
+});
+
+const leftAlone = {
+  "5 photos": carousel(photos(5)),
+  "a video and a photo": carousel(["video", "photo"]),
+  "a photo and a video": carousel(["photo", "video"]),
+  "3 photos and a video": carousel(["photo", "photo", "photo", "video"]),
+  "2 videos": carousel(["video", "video"]),
+  "1 photo in a carousel": carousel(photos(1)),
+  "1 photo without a carousel": singlePhoto,
+};
+
+for (const [name, media] of Object.entries(leftAlone)) {
+  test(`${name}: left as X shows it`, () => {
+    const { document, styled } = load(post(media));
+
+    for (const element of document.body.querySelectorAll("*")) {
+      assert.equal(styled(element), "", element.className || element.tagName);
+    }
+  });
 }
 
-Object.defineProperty(FakeXMLHttpRequest.prototype, "responseText", {
-  configurable: true,
-  get() {
-    return this.storedResponseText;
-  },
-});
-
-test("runs at document-start in the page context on X and Twitter", () => {
-  assert.match(script, /^\/\/ @match\s+https:\/\/x\.com\/\*/m);
-  assert.match(script, /^\/\/ @match\s+https:\/\/twitter\.com\/\*/m);
-  assert.match(script, /^\/\/ @run-at\s+document-start$/m);
-  assert.match(script, /^\/\/ @sandbox\s+raw$/m);
-  assert.match(script, /^\/\/ @inject-into\s+page$/m);
-  assert.match(script, /^\/\/ @grant\s+none$/m);
-});
-
-test("disables the carousel flag when X assigns its initial state", () => {
-  const window = runUserscript();
-  const state = stateWithFlags();
-
-  window.__INITIAL_STATE__ = state;
-
-  assert.equal(
-    state.featureSwitch.defaultConfig.rweb_media_carousel_enabled.value,
-    false,
+test("a grid in a quote leaves the quoting post's own carousel alone", () => {
+  const { document, styled } = load(
+    post(carousel(photos(5)), quote(carousel(photos(2)))),
   );
-  assert.equal(
-    state.featureSwitch.user.config.rweb_media_carousel_enabled.value,
-    false,
-  );
-  assert.equal(state.featureSwitch.defaultConfig.unrelated_flag.value, true);
-});
+  const [own, quoted] = document.querySelectorAll(".scroller");
 
-test("patches an initial state that already exists", () => {
-  const state = stateWithFlags();
-  const window = runUserscript({ __INITIAL_STATE__: state });
-
-  assert.equal(
-    window.__INITIAL_STATE__.featureSwitch.defaultConfig
-      .rweb_media_carousel_enabled.value,
-    false,
-  );
-});
-
-test("keeps the carousel disabled when X refreshes feature switches", () => {
-  const window = runUserscript({ XMLHttpRequest: FakeXMLHttpRequest });
-  const responseText = JSON.stringify({
-    config: {
-      rweb_media_carousel_enabled: { value: true },
-      unrelated_flag: { value: true },
-    },
-  });
-  const request = new window.XMLHttpRequest(
-    "https://x.com/i/api/1.1/help/settings.json?include_zero_rate=true",
-    responseText,
-  );
-
-  const settings = JSON.parse(request.responseText);
-
-  assert.equal(settings.config.rweb_media_carousel_enabled.value, false);
-  assert.equal(settings.config.unrelated_flag.value, true);
-
-  const unrelatedRequest = new window.XMLHttpRequest(
-    "https://x.com/i/api/1.1/statuses/home_timeline.json",
-    responseText,
-  );
-  assert.equal(unrelatedRequest.responseText, responseText);
-
-  const malformedSettingsRequest = new window.XMLHttpRequest(
-    "https://x.com/i/api/1.1/help/settings.json",
-    "not JSON",
-  );
-  assert.equal(malformedSettingsRequest.responseText, "not JSON");
-});
-
-test("leaves states without the carousel flag usable", () => {
-  const window = runUserscript();
-  const state = { featureSwitch: { defaultConfig: {} } };
-
-  assert.doesNotThrow(() => {
-    window.__INITIAL_STATE__ = state;
-  });
-  assert.equal(window.__INITIAL_STATE__, state);
-});
-
-test("fails closed when the bootstrap property cannot be redefined", () => {
-  const state = stateWithFlags();
-  const window = {};
-  Object.defineProperty(window, "__INITIAL_STATE__", {
-    configurable: false,
-    value: state,
-  });
-
-  assert.doesNotThrow(() => runUserscript(window));
-  assert.equal(window.__INITIAL_STATE__, state);
-  assert.equal(window.__X_PHOTO_GRID__, undefined);
+  assert.equal(styled(own), "");
+  assert.match(styled(quoted), /display: grid/);
 });

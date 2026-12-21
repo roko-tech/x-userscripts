@@ -25,7 +25,7 @@ Each script is one `.user.js` file that a userscript manager runs on x.com. Ther
 | --- | --- | --- | --- | --- |
 | [x-hide-quote-posts](../../x-hide-quote-posts/README.md) | X: Hide Quote Posts | `document-start` | none | Its toggles and a list of seen post IDs in x.com's `localStorage` |
 | [x-quran-font](../../x-quran-font/docs/architecture/overview.md) | X Quran Font | `document-start` | `GM_getResourceURL` | Nothing |
-| [x-photo-grid](../../x-photo-grid/docs/architecture/overview.md) | X Photo Grid | `document-start`, page context | none | Nothing |
+| [x-photo-grid](../../x-photo-grid/docs/architecture/overview.md) | X Photo Grid | `document-start` | none | Nothing |
 | [twitter-direct](../../twitter-direct/README.md) | Twitter Direct (patched) | `document-start` | `unsafeWindow` | Nothing |
 | [twitter-media-downloader](../../twitter-media-downloader/README.md) | Twitter Media Downloader (patched) | document end | `GM_download`, `GM_getValue`, `GM_setValue`, `GM_registerMenuCommand` | Its settings and download history in the manager |
 | [video-quality-fixer](../../video-quality-fixer/README.md) | Video Quality Fixer for X (patched) | document end | none | The chosen quality in x.com's `localStorage` |

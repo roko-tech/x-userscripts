@@ -3,11 +3,11 @@
 - Status: Active
 - Product owner: `roko-tech`
 - Technical owner: `@rokogan`
-- Last reviewed: 2026-08-30
+- Last reviewed: 2026-12-21
 
 ## Problem
 
-X replaced the native two-to-four-photo post grid with a horizontal carousel.
+X replaced its two-to-four-photo post grid with a horizontal carousel.
 Desktop users can no longer scan all attached photos at once and must navigate
 through them one at a time.
 
@@ -15,36 +15,29 @@ through them one at a time.
 
 The primary user is a desktop X user with Violentmonkey or Tampermonkey. After
 installing the script and reloading X, a post containing two to four photos
-uses X's classic native grid while its links and photo viewer continue to work.
+shows them as the classic grid, while each photo still opens X's viewer.
 
 ## Success measures
 
 | Measure | Target | Evidence |
 | --- | --- | --- |
-| Grid restoration | X receives `rweb_media_carousel_enabled = false` at bootstrap and after settings refreshes | Automated userscript tests |
-| Scope safety | Unrelated feature flags remain unchanged | Automated userscript test |
-| Failure safety | Missing or locked bootstrap state does not break page startup | Automated userscript tests |
-| Live behavior | A current X multi-photo post renders as a native grid after installation | Manual supported-browser smoke test |
+| Grid | 2, 3 and 4 photo carousels get the classic layouts at 16:9 | Automated tests; live check |
+| Scope safety | Carousels with 5 or more items, video or GIF, and everything outside carousels are left alone | Automated tests; live check |
+| Native viewer | Clicking any photo in the grid opens X's viewer on that photo | Live check |
+| Failure safety | If X changes its markup, the stylesheet stops matching and X's carousel returns | By design: CSS only |
 
 ## Scope
 
 In scope is one dependency-free userscript for top-level `x.com` and
-`twitter.com` desktop pages.
+`twitter.com` desktop pages, which adds one stylesheet.
 
-Non-goals are the profile Media-tab redesign, X mobile apps, media downloads,
-custom grid styling, settings, telemetry, and a DOM-replacement fallback after
-X removes the legacy implementation.
+Non-goals are a grid for 5 or more photos or for mixed media, the profile Media
+tab, X mobile apps, media downloads, settings and telemetry.
 
 ## Constraints and risks
 
-- X's feature flag and settings-refresh response are private and may change
-  without notice.
-- The script must run in the page context at `document-start`; a full reload is
-  required after installation.
-- Hermetic tests prove flag handling, not current X rendering. A browser smoke
-  test is required for release confidence.
+- X's carousel markup is private and may change without notice.
+- Tests check selectors against markup shaped like X's, without layout. A
+  browser check is required for release confidence.
 - No user data, credentials, storage, external requests, or paid services are
   needed.
-
-The first delivery slice is the installable script, deterministic bootstrap
-tests, and a truthful installation/rollback guide.

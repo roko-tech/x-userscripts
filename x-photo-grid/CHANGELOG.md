@@ -2,7 +2,19 @@
 
 All notable changes to X Photo Grid are documented here.
 
-## [Unreleased]
+## 0.2.0 — 2026-12-21
+
+### Changed
+
+- Rebuilt for X's redesigned site, which removed the feature flag 0.1.x turned off. The script now adds one stylesheet that shows X's carousel as the classic grid for posts with 2 to 4 photos: side by side, one tall photo and two stacked, or 2×2, at 16:9. Each photo still opens X's viewer. Works in the timeline, on a post's own page and in quoted posts.
+- Posts with 5 or more photos, and posts that mix photos with a video or GIF, keep X's carousel.
+- Installed copies now update from this repository (`@updateURL`).
+
+### Removed
+
+- The feature-flag, `__INITIAL_STATE__` and `help/settings` code, the page-context injection and the `window.__X_PHOTO_GRID__` marker.
+
+## 0.1.3 and earlier
 
 ### Changed
 

@@ -7,35 +7,34 @@ There is no hosted service or production environment.
 
 ## Install or update
 
-Install the reviewed `x-photo-grid.user.js` in Violentmonkey or Tampermonkey,
-then fully reload X. For an update, replace the installed source with the exact
-reviewed version and repeat the live smoke test in [testing](../testing.md).
+Install from the script's raw link on `main`, then reload X. Installed copies
+update from `main` at the manager's next check. Release a change as the
+[repository runbook](../../../docs/operations/runbook.md) describes, after the
+live check in [testing](../testing.md).
 
 ## Health check
 
-Open a current public post with two to four photos. Healthy behavior is X's
-native grid with working photo links and viewer, including after a long-running
-tab refreshes X's feature switches. The script exposes a read-only page marker
-named `window.__X_PHOTO_GRID__` for developer diagnosis; it contains only the
-script version.
+Open a post with two to four photos. Healthy behavior is the classic grid, and
+a click on any photo opens X's viewer on that photo. In the browser's developer
+tools, `document.getElementById("x-photo-grid")` returns the script's
+stylesheet.
 
 ## Rollback
 
-Disable or remove X Photo Grid in the userscript manager and fully reload all X
-tabs. X then controls its standard layout. There is no data migration or restore
-step.
+Disable or remove X Photo Grid in the userscript manager and reload all X tabs.
+X then shows its carousel. There is no data migration or restore step.
 
 ## Common failures
 
-- **Carousel remains:** confirm the script is enabled for `x.com`, then fully
-  reload. If the marker is absent, document-start/page-context injection failed.
-- **Marker exists but carousel remains:** confirm version 0.1.2 or newer is
-  installed. X may have changed the bootstrap flag, the `help/settings`
-  response, or the legacy layout. Disable the script and open an issue with the
-  browser, manager, script version, public example URL, and sanitized console
-  evidence.
-- **X page behaves unexpectedly:** disable the script, reload, and compare. If
-  the behavior remains, it is not caused by the active script.
+- **Carousel remains and the stylesheet is missing:** the script did not run.
+  Check that it is enabled for `x.com`, then reload.
+- **Carousel remains and the stylesheet is present:** X changed its carousel
+  markup. Compare it with the shape in the
+  [overview](../architecture/overview.md) and update the selectors and test
+  markup together.
+- **Clicking a photo opens the post instead of the viewer:** something now
+  covers the photo link. Find the element at the click point and keep the
+  rules from sizing it.
 
 Never include cookies, tokens, private-post content, or account exports in an
 issue.

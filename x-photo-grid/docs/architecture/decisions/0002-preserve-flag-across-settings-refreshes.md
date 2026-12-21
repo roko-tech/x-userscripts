@@ -1,7 +1,7 @@
 # ADR-0002: Preserve the flag across X settings refreshes
 
 - Date: 2026-08-30
-- Status: Accepted
+- Status: Superseded by ADR-0003
 - Owners: `@rokogan`
 - Supersedes: ADR-0001
 - Related: Long-running tab regression

@@ -1,16 +1,16 @@
 // ==UserScript==
 // @name         X Photo Grid
 // @namespace    https://github.com/roko-tech/x-photo-grid
-// @version      0.1.3
-// @description  Restore X multi-photo posts to the classic 2-4 image grid.
+// @version      0.2.0
+// @description  Show X posts with 2 to 4 photos as the classic photo grid instead of a sideways carousel.
 // @author       roko-tech
 // @homepageURL  https://github.com/roko-tech/x-userscripts/tree/main/x-photo-grid
 // @supportURL   https://github.com/roko-tech/x-userscripts/issues
+// @updateURL    https://raw.githubusercontent.com/roko-tech/x-userscripts/main/x-photo-grid/x-photo-grid.user.js
+// @downloadURL  https://raw.githubusercontent.com/roko-tech/x-userscripts/main/x-photo-grid/x-photo-grid.user.js
 // @match        https://x.com/*
 // @match        https://twitter.com/*
 // @run-at       document-start
-// @sandbox      raw
-// @inject-into  page
 // @grant        none
 // @noframes
 // ==/UserScript==
@@ -18,104 +18,63 @@
 (() => {
   "use strict";
 
-  const FLAG_NAME = "rweb_media_carousel_enabled";
+  // X shows a post's media in a sideways carousel, shaped like this (December 2026):
+  //   box (its padding-bottom sets the height) > div > carousel (bleed-limit variables)
+  //     > bleed > scroller > one slide per item > div > link wrapper > a[href$="/photo/N"] > img
+  //   The carousel's other children are the previous and next buttons.
+  // A carousel becomes a grid only when it has 2 to 4 slides and links to photo 1 to N,
+  // so every slide is a photo. Each rule below repeats that test: CSS can't nest :has().
+  const CAROUSEL = '[style*="--x-carousel-bleed-limit"]';
+  const SCROLLER = `${CAROUSEL} > div:first-child > div`;
 
-  function disableCarousel(config) {
-    const flag = config?.[FLAG_NAME];
-    if (!flag || typeof flag !== "object" || flag.value === false) {
-      return false;
-    }
-
-    flag.value = false;
-    return true;
+  function grid(element, pathToSlides, counts = [2, 3, 4]) {
+    return counts
+      .map((count) => {
+        let selector = `${element}:has(${pathToSlides} > :nth-child(${count}):last-child)`;
+        for (let photo = 1; photo <= count; photo += 1) {
+          selector += `:has(a[href$="/photo/${photo}"])`;
+        }
+        return selector;
+      })
+      .join(", ");
   }
 
-  function restorePhotoGrid(state) {
-    const featureSwitch = state?.featureSwitch;
-    const configs = [
-      featureSwitch?.defaultConfig,
-      featureSwitch?.user?.config,
-    ];
+  const box = grid('div[style*="padding-bottom"]', `> div > ${CAROUSEL} > div:first-child > div`);
+  const carousel = `:is(${grid(CAROUSEL, "> div:first-child > div")})`;
+  const scroller = `:is(${grid(SCROLLER, "")})`;
+  const threePhotos = `:is(${grid(SCROLLER, "", [3])})`;
 
-    for (const config of configs) {
-      disableCarousel(config);
-    }
-
-    return state;
-  }
-
-  function restorePhotoGridSettings(responseURL, responseText) {
-    const path = responseURL.split(/[?#]/, 1)[0];
-    if (
-      !path.endsWith("/1.1/help/settings") &&
-      !path.endsWith("/1.1/help/settings.json")
-    ) {
-      return responseText;
-    }
-
-    try {
-      const settings = JSON.parse(responseText);
-      return disableCarousel(settings?.config)
-        ? JSON.stringify(settings)
-        : responseText;
-    } catch {
-      return responseText;
-    }
-  }
-
-  function interceptSettingsRefresh() {
-    const prototype = window.XMLHttpRequest?.prototype;
-    const descriptor = prototype
-      ? Object.getOwnPropertyDescriptor(prototype, "responseText")
-      : undefined;
-
-    if (!descriptor?.configurable || typeof descriptor.get !== "function") {
-      return;
-    }
-
-    Object.defineProperty(prototype, "responseText", {
-      ...descriptor,
-      get() {
-        return restorePhotoGridSettings(
-          this.responseURL,
-          descriptor.get.call(this),
-        );
-      },
-    });
-  }
-
-  let initialState;
-
-  try {
-    const descriptor = Object.getOwnPropertyDescriptor(
-      window,
-      "__INITIAL_STATE__",
-    );
-
-    if (descriptor && "value" in descriptor) {
-      initialState = restorePhotoGrid(descriptor.value);
-    }
-
-    Object.defineProperty(window, "__INITIAL_STATE__", {
-      configurable: true,
-      enumerable: true,
-      get() {
-        return initialState;
-      },
-      set(value) {
-        initialState = restorePhotoGrid(value);
-      },
-    });
-
-    Object.defineProperty(window, "__X_PHOTO_GRID__", {
-      configurable: false,
-      enumerable: false,
-      value: Object.freeze({ version: "0.1.2" }),
-      writable: false,
-    });
-
-    interceptSettingsRefresh();
-  } catch {
-    // Leave X untouched if its bootstrap object cannot be patched safely.
-  }
+  const style = document.createElement("style");
+  style.id = "x-photo-grid";
+  style.textContent = `
+${box} { padding-bottom: 56.25% !important; }
+${carousel} > :not(:first-child) { display: none !important; }
+${carousel} > :first-child { height: 100% !important; margin: 0 !important; }
+${scroller} {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr;
+  grid-auto-rows: 1fr;
+  gap: 2px !important;
+  height: 100% !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  border-radius: 16px;
+}
+${threePhotos} > :first-child { grid-row: span 2; }
+${scroller} > * {
+  width: auto !important;
+  height: auto !important;
+  min-width: 0;
+  min-height: 0;
+  aspect-ratio: auto !important;
+  border-radius: 0 !important;
+}
+${scroller} > * > div, ${scroller} > * div:has(> a), ${scroller} > * a, ${scroller} > * img {
+  width: 100% !important;
+  height: 100% !important;
+  border-radius: 0 !important;
+}
+${scroller} > * img { object-fit: cover !important; }
+`;
+  document.documentElement.append(style);
 })();

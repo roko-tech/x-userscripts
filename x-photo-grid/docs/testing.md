@@ -1,7 +1,7 @@
 # Testing strategy
 
-The main regression risk is changing the wrong X feature or breaking bootstrap
-when X changes its private state shape.
+The main risks are styling the wrong carousel, covering the photo link so a
+click opens the post instead of X's viewer, and X changing its markup.
 
 ## Automated checks
 
@@ -16,31 +16,47 @@ git diff --check
 
 `npm test` runs every script's tests; `node --test x-photo-grid/tests/userscript.test.mjs` runs only this one.
 
-Node's standard-library suite executes the distributable userscript in isolated
-page-like contexts. It proves the required Tampermonkey and Violentmonkey
-page-context metadata, both known bootstrap flag locations, settings-refresh
-handling, unrelated endpoint and flag preservation, malformed-response safety,
-pre-existing and later-assigned state, missing configuration tolerance, and
-failure safety for a non-configurable bootstrap property.
+The tests run the userscript against markup shaped like X's carousel (see the
+[overview](architecture/overview.md)) in linkedom, then check which elements
+each rule of the added stylesheet matches:
 
-Python checks repository structure, links, text hygiene, workflow action pins,
-ADR naming, and the import-ready ruleset. CI runs the same checks on current
-GitHub-hosted Linux and Windows runners.
+- 2, 3 and 4 photo carousels get the grid, the 16:9 box and hidden buttons;
+- with 3 photos only the first spans two rows;
+- only the slide, link wrapper, link and image are sized, never the badge layer;
+- a quoted post's photos become a grid, separately from the quoting post's own
+  carousel;
+- 5 photos, any video, 1 photo, and a single photo outside a carousel are left
+  alone;
+- the script adds one style element and changes no other markup.
 
-## Live release smoke
+linkedom has no layout, so the tests can't show the rendered grid, where clicks
+land or whether the viewer opens.
 
-Before release, install the exact reviewed `x-photo-grid.user.js` in a supported
-Violentmonkey or Tampermonkey version and fully reload X. Verify:
+## Live check
 
-1. a current two-photo post is split side by side;
-2. a three-photo post uses one large tile and two stacked tiles;
-3. a four-photo post uses a 2x2 grid;
-4. every photo opens in X's native viewer and Back returns correctly;
-5. a single-photo post and profile Media tab remain unchanged; and
-6. the grid remains after X performs a feature-switch refresh in a long-running
-   tab; and
-7. disabling the userscript and reloading restores X's standard layout.
+Before release, run the exact reviewed script on x.com while logged in. Verify:
 
-Use public or synthetic content and avoid capturing account-private data. The
-automated suite does not prove current X DOM, userscript-manager injection,
-browser compatibility, or native viewer behavior.
+1. 2, 3 and 4 photo posts show as grids, in the timeline and on the post's own
+   page;
+2. the center of every grid cell hits that photo's link
+   (`document.elementFromPoint(...).closest('a[href$="/photo/N"]')`), and a
+   real click on a photo other than the first opens X's viewer on that photo;
+3. posts with 5 or more photos, and posts mixing photos with video, keep the
+   carousel;
+4. disabling the script and reloading brings X's carousel back.
+
+### Results
+
+2026-12-21, Brave, X's redesigned site. The stylesheet was added to an open
+x.com page by running the script's code, not installed through Violentmonkey.
+
+- 2, 3 and 4 photo posts became 16:9 grids in the Following timeline, in search
+  results and on a post's own page.
+- Every visible grid cell's center hit its own photo link. Clicking the second
+  photo of a 3-photo grid opened X's viewer at `/photo/2`.
+- 54 posts mixing photos and video, and posts with 5 to 20 photos, kept the
+  carousel.
+- Not seen live, checked only with test markup: a quoted post with 2 to 4
+  photos, and a photo showing a badge such as ALT.
+- Not done: installing through Violentmonkey and loading x.com fresh with the
+  script in place.
