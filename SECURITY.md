@@ -2,18 +2,16 @@
 
 ## Supported versions
 
-Until the project defines a different support policy, only the current default branch and latest release receive security fixes.
+Only the current version of each script on `main` receives fixes. For the patched third-party copies, security problems in upstream code belong with their upstream authors (links in each folder's README).
 
 ## Report a vulnerability
 
-Do not open a public issue containing vulnerability details, credentials, private data, or an exploit. Report privately through the repository's GitHub private vulnerability reporting channel when enabled, or through the private maintainer contact defined during project setup.
+Do not open a public issue containing vulnerability details, credentials, private data, or an exploit. Use GitHub's private vulnerability reporting (**Security** tab, **Report a vulnerability**). The single maintainer, @rokogan, aims to acknowledge within a week.
 
-Project owners must replace this sentence with a monitored private contact and expected acknowledgement window before sharing the project outside the initial team.
-
-Include the affected version or commit, prerequisites, reproduction steps, impact, and any safe proof of concept. Do not access data that is not yours, disrupt service, persist access, or publish details before maintainers have had a reasonable opportunity to respond.
+Include the script and version, the browser and userscript manager, reproduction steps, impact, and any safe proof of concept. Do not access data that is not yours.
 
 ## Maintainer response
 
-Maintainers should acknowledge receipt, preserve evidence, validate the report sceptically, assess affected versions, coordinate a fix and disclosure plan, and credit the reporter if requested. Security fixes require regression tests and a review of whether the root cause exists elsewhere.
+Validate the report, fix it with a regression test where practical, release a version with a higher `@version` so installed copies update, and credit the reporter if requested.
 
-See the [threat model](docs/security/threat-model.md) and [secure development guide](docs/security/secure-development.md) for project controls.
+See the [threat model](docs/security/threat-model.md) and [secure development guide](docs/security/secure-development.md).

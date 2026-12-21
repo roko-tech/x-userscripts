@@ -1,53 +1,44 @@
 # Operations runbook
 
-- Status: Template; replace every instruction with tested project commands.
-- Service owner: Define
-- Escalation contact: Define
-- Last rehearsed: Never
+- Owner: @rokogan
+- Last reviewed: 2026-12-21
 
-Do not present placeholders as executable instructions in a live service. Each production procedure needs an owner, prerequisites, safe command or UI path, expected output, failure branch, rollback, and last rehearsal date.
+These are client-side userscripts. There is no service, deployment, monitoring or on-call. "Releasing" means putting a higher `@version` on `main`.
 
-## Service summary
+## Release a script
 
-- User journey served:
-- Environments and URLs:
-- Deployment unit/artifact:
-- Data stores and external dependencies:
-- Dashboards, logs, traces, and alert routes:
-- Current release/version lookup:
+1. On a branch, change the script, bump its `@version`, and add an entry to its folder's `CHANGELOG.md`.
+2. Run the commands in [testing.md](../testing.md) and the script's live check.
+3. Open a pull request. After both CI checks pass, squash-merge it into `main`.
+4. Installed copies update at the manager's next check. To update now, open the script's raw link and click **Reinstall**, or use the manager's update check.
 
-## Health assessment
+## Roll back
 
-1. Confirm scope: one user, one tenant, one region, or global.
-2. Check user-journey indicators and recent deployments/configuration changes.
-3. Check dependency health, saturation, queue/backlog, and error classes.
-4. Correlate logs/traces using safe identifiers; do not copy sensitive payloads.
-5. Record timestamps, evidence, and uncertainty in the incident channel/ticket.
+Auto-update only installs a higher `@version`, so a rollback is a new release: restore the previous file, bump `@version` above the bad one, and ship it through a pull request.
 
-## Deploy
+```shell
+git show <good-commit>:<folder>/<file>.user.js > <folder>/<file>.user.js
+```
 
-Define exact preflight checks, immutable artifact identification, migration order, deployment command, smoke test, monitoring window, and completion criteria. Prefer promotion of the artifact already validated by CI.
+For immediate relief, disable the script in the userscript manager.
 
-## Roll back or roll forward
+## Patched third-party scripts
 
-Define when rollback is safe, especially after schema or externally visible writes. Name the previous artifact, command, data compatibility requirement, verification, and escalation point. For irreversible data changes, provide a rehearsed roll-forward or restore procedure.
+When upstream releases a version above the patched one, managers replace the patched copy through its Greasy Fork update link. Then check upstream's version on x.com. If it works, mark the folder's README as superseded, or remove the folder in a pull request.
 
-## Common failure playbooks
+## Move a script's update link
 
-For each alert or common symptom, add:
+Installed copies follow `@updateURL` only from a version they install. To move a script:
 
-- user impact and urgency;
-- likely and dangerous causes;
-- read-only diagnostic steps first;
-- bounded mitigation;
-- validation and rollback;
-- evidence to preserve;
-- owner and follow-up issue.
+1. Publish the script at the new location with a higher `@version` and the new links.
+2. Publish the identical file at the old location, so installed copies pick up the new links.
+3. Confirm an installed copy now shows the new update URL, and receives a later version from the new location.
+4. Only then archive or delete the old location. An archived repository can't take a fix.
 
-## Shutdown and restart
+## Diagnose
 
-Check active requests, jobs, migrations, and external side effects before shutdown. Drain or checkpoint work, preserve idempotency state, restart with known configuration, and verify the primary user journey—not only process health.
-
-## Incident closure
-
-Confirm recovery against service indicators and user behavior, communicate remaining risk, preserve a timeline, and create a postmortem for significant impact using [postmortem-template.md](postmortem-template.md).
+| Symptom | Check |
+| --- | --- |
+| A script stopped working after an X change | Disable the others, reproduce, then follow that folder's runbook or README. Compare X's current markup with the test fixtures |
+| An installed copy does not update | In the manager, check the script's update URL and that **Allow update** is on. Compare its `@version` with the file on `main` |
+| Two copies of one script | `@name` or `@namespace` changed between versions. Remove the older copy |

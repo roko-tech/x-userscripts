@@ -1,56 +1,40 @@
-# Testing strategy
+# Testing
 
-Tests are evidence about risk, not a score to maximize. Map each acceptance criterion and important failure mode to the cheapest reliable test, then add real-boundary or live evidence where isolation hides material behavior.
+- Owner: @rokogan
+- Last reviewed: 2026-12-21
 
-## Quality layers
-
-| Layer | Proves | Typical use | Does not prove alone |
-| --- | --- | --- | --- |
-| Static checks | Syntax, style, types, known patterns | Every change | Runtime behavior |
-| Unit/component | Business rules and local states | Dense edge-case coverage | Real adapters or deployment |
-| Integration/contract | Boundaries, schemas, protocols, persistence | Database/provider/module seams | Complete user journey |
-| End-to-end | Primary journey across real components | Critical outcomes and regressions | Every edge case or production scale |
-| Platform/package | Built/installed artifact on supported targets | Installers, permissions, codecs, OS behavior | Production data/integration health |
-| Live smoke/recovery | Actual environment, credentials, dependencies, rollback/restore | Release and operational confidence | Broad deterministic regression coverage |
-
-## Required practices
-
-- Derive tests from acceptance criteria, invariants, past defects, threat scenarios, and operating risks.
-- For a bug, add a reproduction that fails before the fix when practical.
-- Test observable behavior rather than private implementation details.
-- Keep deterministic tests isolated and fast, but do not let mocks define an external contract. Add contract or integration tests against a realistic boundary.
-- Test failure, timeout, retry, duplicate, cancellation, partial-write, and recovery paths where they matter.
-- Keep test data minimal, synthetic, non-sensitive, deterministic, and versioned.
-- Do not lower assertions, skip tests, or regenerate expected output without reviewing the semantic change.
-- Treat coverage as a gap-finding signal. A percentage is not evidence that important behavior is correct.
-
-## Change-risk matrix
-
-| Change | Expected evidence |
-| --- | --- |
-| Pure domain rule | Unit tests for examples, boundaries, invalid states, and invariants |
-| Database/schema | Migration test on realistic prior state, compatibility, rollback/roll-forward, backup impact |
-| External API | Contract fixtures plus sandbox/live smoke where allowed; timeout/rate-limit/error behavior |
-| UI/workflow | Component tests plus browser/user journey, accessibility, loading/empty/error states, screenshots when visual |
-| Authentication/authorization | Positive and negative tests for every role/tenant/resource boundary |
-| Concurrency/job processing | Idempotency, duplicate delivery, race, crash/restart, ordering, and retry exhaustion |
-| Packaging/platform | Clean install/build and primary workflow on each supported target |
-| AI behavior | Versioned eval set, adversarial cases, structured-output validation, abstention/fallback, cost/latency bounds |
-
-## Commands
-
-The template currently validates its own repository contract:
+## Automated
 
 ```shell
+npm ci
+npm test
 python scripts/verify.py
 python -m unittest discover -s tests -v
 git diff --check
 ```
 
-During setup, add exact commands for formatting, linting, typing, unit, integration, end-to-end, build/package, dependency/security, migration, platform, and live smoke checks. CI and local documentation must invoke the same underlying commands.
+CI runs all of them except `git diff --check` on Ubuntu and Windows. `npm test` runs:
 
-## Evidence in pull requests
+| File | What it proves |
+| --- | --- |
+| [tests/userscripts.test.mjs](../tests/userscripts.test.mjs) | Every `.user.js` parses and has `@name`, `@namespace` and `@version`. For the owner's scripts, update links equal the file's raw path on `main`, and the folder's changelog mentions the current version |
+| [x-hide-quote-posts/x-hide-quote-posts.test.cjs](../x-hide-quote-posts/x-hide-quote-posts.test.cjs) | Quote detection, seen posts and J/K handling against trimmed copies of X's markup in `fixtures/` |
+| [x-quran-font/tests/x-quran-font.test.cjs](../x-quran-font/tests/x-quran-font.test.cjs) | Which posts are marked, font loading from bytes, one scan per frame ([details](../x-quran-font/docs/testing.md)) |
+| [x-photo-grid/tests/userscript.test.mjs](../x-photo-grid/tests/userscript.test.mjs) | Flag handling and fail-closed behavior ([details](../x-photo-grid/docs/testing.md)) |
+| [twitter-direct/twitter-direct.test.cjs](../twitter-direct/twitter-direct.test.cjs) | `t.co` replacement in `fetch` responses shaped like X's new API, and that other responses pass through |
+| [twitter-media-downloader/twitter-media-downloader.test.cjs](../twitter-media-downloader/twitter-media-downloader.test.cjs) | Button placement on markup trimmed from X's redesigned site |
 
-Record the exact command, environment, result, and relevant artifact or screenshot. Say what was not run and why. A green hermetic suite must not be described as proof of installation, live integrations, backup restoration, media/player behavior, production scale, or another surface it did not exercise.
+The Python validator checks required files, links, text hygiene, action pins, ADR names and the ruleset.
 
-Flaky tests are defects: quarantine only with an owner, tracking issue, reason, and expiry. Never silently retry until red becomes green.
+## Live checks
+
+The tests run scripts in a Node VM, so they cannot prove X's real markup, its CSP or the userscript manager. Before releasing a script, check it on x.com while logged in, as its folder describes, and record the result there:
+
+- X Quran Font: [x-quran-font/docs/testing.md](../x-quran-font/docs/testing.md) keeps a results table.
+- X Photo Grid: [x-photo-grid/docs/testing.md](../x-photo-grid/docs/testing.md).
+- X: Hide Quote Posts, Twitter Direct and Twitter Media Downloader: the folder's README and changelog note what was checked.
+
+## Not yet checked
+
+- The versions published by this repository running from a userscript manager after installing from it, and the update from each former repository to this one.
+- Tampermonkey, and browsers other than Brave.

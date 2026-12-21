@@ -32,15 +32,19 @@ Do not infer behavior from filenames or comments when code, tests, logs, persist
 
 ## Verification
 
-Run the narrowest relevant checks during development and the full affected suite before handoff. The starter's baseline commands are:
+The repository holds independent single-file userscripts with no build. Their tests run on Node's test runner (Node.js 22 or later; linkedom is the only dev dependency), and the repository contract is checked by the starter's Python validator (Python 3.12 or later). Run from the repository root:
 
 ```shell
+npm ci
+npm test
 python scripts/verify.py
 python -m unittest discover -s tests -v
 git diff --check
 ```
 
-After the application stack is selected, replace this section with the exact formatter, linter, type checker, unit, integration, end-to-end, build, package, and platform commands. Report commands run, results, and untested surfaces. Do not claim that mocked or hermetic tests prove live integrations, installation, deployment, migration, backup restoration, or user-visible behavior.
+`npm test` runs every `*.test.cjs` and `*.test.mjs` file, including [tests/userscripts.test.mjs](tests/userscripts.test.mjs). The tests run scripts in a Node VM; they do not prove X's live markup, X's CSP, or the userscript manager. A change to a script also needs that script's live check on x.com (its folder's README or `docs/testing.md`). Report commands run, results, and untested surfaces.
+
+Folders with their own rules: [x-quran-font/AGENTS.md](x-quran-font/AGENTS.md) and [x-photo-grid/AGENTS.md](x-photo-grid/AGENTS.md).
 
 ## Safety and authority
 
@@ -51,6 +55,10 @@ After the application stack is selected, replace this section with the exact for
 
 ## Code Review Rules
 
+- Every push to `main` reaches every installed copy of the scripts made here, through auto-update. Flag a change to a `.user.js` file without an `@version` bump and a changelog entry, and anything on `main` that is not ready to ship.
+- Flag any change to `@name`, `@namespace`, `@updateURL` or `@downloadURL`. Managers identify a script by name and namespace, and update links are a public contract: moving one without a redirect release strands installed copies (see [ADR-0002](docs/architecture/decisions/0002-one-repository-for-all-x-userscripts.md)).
+- Flag any new network access, `@grant`, `@require`, `@resource`, `@connect`, `@match` site, or storage. The scripts run inside a logged-in x.com session.
+- In a patched third-party script, keep upstream's `@name`, `@namespace`, update links, copyright and license notices and the folder's `LICENSE`, and mark every change `Local patch`. Flag a third-party script whose license does not allow publishing a modified copy.
 - Flag behavior that violates acceptance criteria, public contracts, authorization boundaries, data ownership, migration safety, idempotency, or rollback guarantees. State the concrete failure path and the safer path.
 - Treat missing tests as consequential when they leave a changed business rule, trust boundary, failure mode, or regression unproved. Do not request coverage for its own sake.
 - Flag documentation only when stale guidance could cause incorrect operation, unsafe maintenance, or a wrong user expectation. Leave deterministic formatting and lint checks to CI.

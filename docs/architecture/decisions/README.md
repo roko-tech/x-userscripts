@@ -16,3 +16,4 @@ Do not create ADRs for routine implementation details or easily reversible prefe
 | ADR | Status | Decision |
 | --- | --- | --- |
 | [0001](0001-default-to-a-modular-monolith.md) | Accepted | Default to a modular monolith |
+| [0002](0002-one-repository-for-all-x-userscripts.md) | Accepted | Keep all X userscripts in one repository |

@@ -1,76 +1,45 @@
 # Architecture overview
 
-- Status: Starter baseline; replace project-specific placeholders before the first production feature.
-- Owner: Technical owner
-- Last reviewed: 2026-08-20
+- Status: Current
+- Owner: @rokogan
+- Last reviewed: 2026-12-21
 
-## Default architecture
-
-Start with a modular monolith: one deployable application with explicit internal modules, plus only the external infrastructure the first user journey actually requires. This reduces distributed-system coordination while preserving boundaries that can be extracted later if measured scale, isolation, deployment cadence, or ownership demands it.
-
-Suggested dependency direction:
-
-```text
-Interfaces (HTTP, CLI, UI, jobs)
-        -> Application use cases
-        -> Domain rules
-        -> Ports owned by the application/domain
-
-Infrastructure adapters (database, queues, vendors)
-        -> Implement those ports
-```
-
-Domain and application logic must not depend on a web framework, database client, or vendor SDK unless the project records a deliberate exception. Modules own their invariants and data access; cross-module interaction uses explicit APIs or events rather than reaching into another module's tables or internals.
-
-## System context
-
-Replace this generic C4-style view with real people, systems, trust boundaries, and data classes.
+## Context
 
 ```mermaid
 flowchart LR
-    User[Primary user] -->|Uses| Product[Product under development]
-    Operator[Operator] -->|Operates| Product
-    Product -->|Minimum required integration| External[External system]
-    Product -->|Stores approved state| Data[(Primary data store)]
+  user[Owner in a browser] --> manager[Userscript manager]
+  manager -->|runs on x.com| scripts[Userscripts]
+  scripts <-->|DOM, fetch| x[x.com and api.x.com]
+  manager -->|install and update checks| raw[raw.githubusercontent.com<br/>this repository's main]
+  manager -->|patched copies' update checks| gf[update.greasyfork.org]
+  manager -->|font, at install| jsd[cdn.jsdelivr.net]
+  manager -->|gm-compat, at install| unpkg[unpkg.com]
 ```
 
-## Containers and runtime
+Each script is one `.user.js` file that a userscript manager runs on x.com. There is no server, no build and no shared code between scripts.
 
-```mermaid
-flowchart TB
-    Client[User interface or client] --> App[Modular application]
-    App --> Store[(Owned data store)]
-    App --> Provider[External provider adapter]
-    Scheduler[Optional scheduler] --> App
-    App --> Telemetry[Logs, metrics, traces]
-```
+## Contents
 
-For each real container, document its responsibility, owner, technology, deployment unit, inputs/outputs, data classification, scaling limit, and failure behavior.
-
-## Module map
-
-| Module | Responsibility | Owns data | May depend on | Public contract |
+| Folder | Script | Runs | Grants | Stores |
 | --- | --- | --- | --- | --- |
-| Define during setup | One cohesive business capability | Define | Define | Define |
+| [x-hide-quote-posts](../../x-hide-quote-posts/README.md) | X: Hide Quote Posts | `document-start` | none | Its toggles and a list of seen post IDs in x.com's `localStorage` |
+| [x-quran-font](../../x-quran-font/docs/architecture/overview.md) | X Quran Font | `document-start` | `GM_getResourceURL` | Nothing |
+| [x-photo-grid](../../x-photo-grid/docs/architecture/overview.md) | X Photo Grid | `document-start`, page context | none | Nothing |
+| [twitter-direct](../../twitter-direct/README.md) | Twitter Direct (patched) | `document-start` | `unsafeWindow` | Nothing |
+| [twitter-media-downloader](../../twitter-media-downloader/README.md) | Twitter Media Downloader (patched) | document end | `GM_download`, `GM_getValue`, `GM_setValue`, `GM_registerMenuCommand` | Its settings and download history in the manager |
 
-Rules:
+The root holds what the scripts share: `package.json` (test dependencies only), CI, the repository validator (`scripts/`), [tests/userscripts.test.mjs](../../tests/userscripts.test.mjs) and these docs.
 
-- Keep business invariants with the module that owns them.
-- Validate untrusted data at the boundary and convert it to explicit internal types.
-- Make transactions and consistency expectations visible.
-- Hide vendor-specific behavior behind narrow adapters when switching, testing, or failure isolation has real value.
-- Prefer synchronous calls inside the process. Introduce queues/events only for a defined durability, latency, load, or decoupling requirement.
+Dependency direction: scripts depend on nothing in the repository. Each folder's tests depend on its script, and on linkedom for DOM-based tests. The root test reads every script's metadata.
 
-## Data and contracts
+## Contracts
 
-Document schemas, ownership, classification, retention, deletion, migrations, idempotency, compatibility, and backup requirements. Public APIs and durable event formats are versioned contracts. Database migrations must be forward-safe and have a rollback or roll-forward strategy.
+| Contract | Owner | If it breaks |
+| --- | --- | --- |
+| `raw.githubusercontent.com/roko-tech/x-userscripts/main/<folder>/<file>.user.js` for the owner's scripts with update links | This repository | Installed copies stop receiving updates. Checked by `tests/userscripts.test.mjs` |
+| `@name` plus `@namespace` of every script | This repository, or upstream for patched copies | The manager installs a second copy instead of updating |
+| Greasy Fork update links of the patched copies | Upstream authors | Upstream fixes no longer replace the patched copy |
+| X's markup and API responses | X | Scripts silently stop working; each folder documents what it relies on |
 
-## Reliability and observability
-
-Define timeouts, retries with bounds/jitter, idempotency, backpressure, graceful degradation, and dependency failure behavior at real boundaries. Instrument user journeys and service-level indicators, not only host health. Logs must be structured, actionable, and free of unapproved sensitive data.
-
-## When to split a service
-
-Require evidence for at least one durable need: independent scaling, fault/security isolation, separate data sovereignty, materially different deployment cadence, or stable independent ownership. Record the tradeoff in an ADR, including network failure, observability, deployment, testing, and consistency costs.
-
-Architecture decisions are indexed in [decisions/README.md](decisions/README.md). Proposed cross-cutting designs live in [../design/README.md](../design/README.md).
+Decisions: [ADR-0001](decisions/0001-default-to-a-modular-monolith.md) applies trivially (each script is one module); [ADR-0002](decisions/0002-one-repository-for-all-x-userscripts.md) explains the single repository. Script-level decisions live in each folder's `docs/architecture/decisions/`.

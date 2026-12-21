@@ -22,6 +22,10 @@ Documentation is part of the product. Keep each fact in one authoritative place 
 | What must happen before release? | [Release checklist](release-checklist.md) | Release or distribution model changes |
 | What evidence informed these defaults? | [References](references.md) | Guidance is reviewed or replaced |
 
+## Script documentation
+
+Each script's folder is the source of truth for that script: [X: Hide Quote Posts](../x-hide-quote-posts/README.md), [X Quran Font](../x-quran-font/README.md), [X Photo Grid](../x-photo-grid/README.md), [Twitter Direct](../twitter-direct/README.md) and [Twitter Media Downloader](../twitter-media-downloader/README.md). The documents above cover the repository as a whole.
+
 ## Documentation rules
 
 - Current-state documents describe what is true now; update them with the code.

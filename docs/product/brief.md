@@ -1,65 +1,40 @@
 # Product brief
 
-- Status: Draft
-- Product owner: Define during setup
-- Technical owner: Define during setup
-- Last reviewed: 2026-08-20
-
-Complete this brief before choosing architecture. Use evidence and measurable outcomes; avoid describing implementation as the problem.
+- Status: Current
+- Product owner: @rokogan
+- Technical owner: @rokogan
+- Last reviewed: 2026-12-21
 
 ## Problem
 
-Who experiences the problem, in what context, and what evidence shows it is worth solving?
+X changes its site without notice, and each change can break the userscripts the owner relies on. X's December 2026 redesign broke four of them at once. Before this repository, the owner's own scripts sat in three separate repositories, each with its own copy of the project scaffolding. The fixes to two third-party scripts existed only as loose local files, without tests or history.
 
 ## Users and stakeholders
 
-| Group | Need | Current workaround | Risk if unmet |
-| --- | --- | --- | --- |
-| Primary user | Define | Define | Define |
-| Operator/maintainer | Define | Define | Define |
+| Group | Need | Risk if unmet |
+| --- | --- | --- |
+| The owner, using X daily in Brave with Violentmonkey | Scripts that keep working, update themselves, and can be fixed quickly after X changes | Broken features until each script is fixed separately |
+| Anyone installing a script from its raw link | A one-click install that updates itself | Stale copies |
 
-## Proposed outcome
+## Outcome
 
-Describe the smallest valuable user outcome in plain language.
+One repository where every X userscript the owner maintains or patches can be installed with one click and updates itself. Each has tests and docs, and one CI run checks them all.
 
 ## Success measures
 
-| Measure | Baseline | Target | Measurement window | Owner |
-| --- | --- | --- | --- | --- |
-| Primary outcome | Define | Define | Define | Define |
-| Quality/reliability guardrail | Define | Define | Define | Define |
-
-Prefer outcomes such as task completion, error reduction, latency, recovery, or retained usage. Output counts alone are not proof of value.
+| Measure | Target |
+| --- | --- |
+| Tests | Every script's tests pass in CI on Ubuntu and Windows for each commit on `main` |
+| Updates | Installed copies of the owner's scripts receive versions published here, including the first one after the move |
+| Recovery after an X change | A broken script is confirmed live, fixed with a test that reproduces the break, and released |
 
 ## Scope
 
-### In scope
+- In scope: the owner's X userscripts, and minimal patches to third-party X userscripts whose licenses allow publishing them.
+- Non-goals: a build system or shared library between scripts, publishing to Greasy Fork, long-lived forks of third-party scripts (upstream fixes take over), and support for X's mobile apps.
 
-- Define the first end-to-end user journey.
+## Constraints
 
-### Non-goals
-
-- State tempting adjacent work that this project will not solve now.
-
-## Constraints and assumptions
-
-- Legal, privacy, security, accessibility, budget, schedule, platform, integration, and data constraints.
-- Assumptions that could invalidate the solution and how they will be tested.
-
-## Primary journey and acceptance
-
-Write a concrete scenario:
-
-> Given a defined starting state, when the user performs an action, then they observe a measurable result.
-
-List failure and recovery cases, not only the happy path.
-
-## Risks and unknowns
-
-| Risk or unknown | Likelihood | Impact | Validation or mitigation | Owner |
-| --- | --- | --- | --- | --- |
-| Define | Define | Define | Define | Define |
-
-## Delivery slices
-
-Name the smallest vertical slice that proves the architecture and user outcome. Defer capabilities that are not required for that proof.
+- Scripts run inside a logged-in x.com session, so they must not send or store anything beyond what each script documents.
+- Raw install links work for anonymous managers only while the repository is public.
+- On the GitHub Free plan, private repositories get neither branch rulesets nor Actions minutes for this organization.

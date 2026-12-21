@@ -1,60 +1,45 @@
 # Threat model
 
-- Status: Starter baseline; complete during project setup and review after every trust-boundary change.
-- Owner: Security owner or technical owner
-- Last reviewed: 2026-08-20
+- Status: Current
+- Owner: @rokogan
+- Last reviewed: 2026-12-21
 
 ## Scope and security objectives
 
-Define the system, environments, data, users, operators, dependencies, and workflows covered. State the properties that must hold, such as:
+Covers the five userscripts, the way they are installed and updated, and this repository as their update channel. Each folder's own threat model, where present, covers its script in more depth: [X Quran Font](../../x-quran-font/docs/security/threat-model.md) and [X Photo Grid](../../x-photo-grid/docs/security/threat-model.md).
 
-- users can access only resources they are authorized to access;
-- secrets and sensitive data are never committed, exposed to clients, or written to unsafe logs;
-- untrusted input cannot trigger unintended code, queries, network access, file access, or external side effects;
-- important writes are authenticated, authorized, validated, auditable, and recoverable;
-- dependency or CI compromise cannot silently publish an unreviewed artifact.
+Properties that must hold:
+
+- No script sends the user's data anywhere. Twitter Media Downloader only fetches media and post data from X on the user's request.
+- Only reviewed code reaches installed copies.
+- The repository holds no secrets or personal data.
 
 ## Assets
 
-| Asset | Sensitivity/value | Owner | Storage/transit | Retention/deletion |
-| --- | --- | --- | --- | --- |
-| User data | Define | Define | Define | Define |
-| Credentials/tokens | Critical | Define | Secret manager only | Rotate/revoke |
-| Source/build/release | High | Define | GitHub and artifact store | Define |
-| Service availability/integrity | High | Define | Runtime | Define |
+| Asset | Why it matters |
+| --- | --- |
+| The user's logged-in x.com session | Scripts run inside it and could act as the user |
+| `main` of this repository | Every installed copy of the owner's scripts updates from it |
+| Local settings (seen posts, download history) | Stay in the browser; reveal what the user viewed or saved |
 
-## Actors and capabilities
+## Trust boundaries
 
-List anonymous users, authenticated roles, administrators, operators, external providers, CI identities, insiders, compromised dependencies, and attackers. For each, define intended permissions and plausible misuse.
+| Boundary | What crosses it |
+| --- | --- |
+| `main` to installed copies | New script versions, through `@updateURL`, at the manager's next check |
+| Greasy Fork to the patched copies | Upstream's next release replaces the patched copy |
+| unpkg.com to Twitter Direct | `gm-compat@1.1.0`, fetched once at install through `@require` |
+| cdn.jsdelivr.net to X Quran Font | The font file, fetched once at install through `@resource` |
+| x.com pages and API responses to the scripts | Markup and JSON the scripts read; X controls both |
 
-## Trust boundaries and data flow
+## Threats and controls
 
-Replace this starter view with real boundaries and label protocols, authentication, and data classes.
-
-```mermaid
-flowchart LR
-    Untrusted[Untrusted user/input] --> Boundary[Validated interface]
-    Boundary --> App[Application authorization and rules]
-    App --> Data[(Owned sensitive state)]
-    App --> Vendor[External provider]
-    CI[CI identity] --> Artifact[Release artifact]
-    Operator[Privileged operator] --> App
-```
-
-## Threat register
-
-| Scenario | Preconditions/path | Impact | Existing control | Validation | Residual risk/owner |
-| --- | --- | --- | --- | --- | --- |
-| Identity spoofing/session theft | Define | Unauthorized access | Define | Auth tests | Define |
-| Cross-user/tenant access | Missing object-level authorization | Data disclosure/change | Deny by default | Negative authorization tests | Define |
-| Injection or unsafe parsing | Untrusted input reaches interpreter/query/path | Code/data compromise | Typed parameters and allowlists | Adversarial tests | Define |
-| Server-side request/file access | User controls URL/path | Internal/data access | Scheme/host/path policy | Boundary tests | Define |
-| Secret or private-data leakage | Logs, errors, prompts, artifacts | Confidentiality breach | Redaction/minimization | Log/artifact review | Define |
-| Dependency/CI compromise | Mutable action or excessive token | Source/release compromise | SHA pins and least privilege | Workflow audit | Define |
-| Replay/duplicate side effect | Retry or duplicate delivery | Double charge/write/message | Idempotency keys | Duplicate/restart tests | Define |
-| Resource exhaustion/abuse | Costly unauthenticated operation | Availability/cost | Limits, quotas, backpressure | Load/abuse tests | Define |
-| Destructive admin error | Excess privilege or unsafe operation | Data loss/outage | Approval, dry run, backup | Restore/recovery drill | Define |
-
-## Review triggers
-
-Update this model when adding identities/roles, sensitive data, external integrations, file/network processing, AI tools, public endpoints, background jobs, payment or messaging side effects, deployment identities, or a new trust boundary. Link security tests and accepted risk to the implementing pull request or ADR.
+| Threat | Control | Residual risk |
+| --- | --- | --- |
+| Tampered update: someone gains write access to `main` and ships code to every installed copy | Only the owner can write. Branch rules require a pull request and passing CI once imported ([github-governance.md](../github-governance.md)). Updates come over HTTPS. Users can untick **Allow update** | Medium: auto-update is standing trust in this repository |
+| A malicious or broken upstream release replaces a patched copy | Same trust the user gave upstream by installing its script. The manager shows the update | Accepted |
+| A compromised `gm-compat` on unpkg | Version pinned to 1.1.0 and fetched once at install, as upstream does. No integrity hash | Low |
+| A script bug breaks X or acts on the wrong post | Tests per script, live checks before release, rollback by a higher version, disable in the manager | Low |
+| A test dependency is compromised | linkedom runs only in tests and is never shipped. Lockfile pinned; Dependabot watches npm; CI installs with `--ignore-scripts` | Low |
+| Secrets or personal data committed | None are needed. History uses the owner's GitHub noreply address. Secret scanning when available | Low |
+| Publishing code the license does not allow | Third-party scripts are added only with a license that allows a published modified copy; their notices stay | Low |

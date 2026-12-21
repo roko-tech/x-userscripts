@@ -1,73 +1,40 @@
-# Project Starter
+# X userscripts
 
-An opinionated, private-by-default GitHub template for starting software projects and implementing features with disciplined human and AI-assisted engineering.
+Userscripts for X (Twitter), in one place. Each script lives in its own folder with its tests and docs. Installed copies of the scripts made here update themselves from this repository's `main` branch.
 
-The repository provides the operating system around the code: product framing, architecture and decision records, feature workflow, security and operations guidance, AI instructions, GitHub collaboration templates, and executable checks that keep the foundation intact. It deliberately does not choose a programming language, framework, database, cloud, or license for the next project.
+## Scripts
 
-## Start a project
+| Script | What it does | Version | Status |
+| --- | --- | --- | --- |
+| [X: Hide Quote Posts](x-hide-quote-posts/README.md) | Collapses posts in **For You** that quote someone else, and can hide posts you already scrolled past | 1.10.1 | Works on X's redesigned site. [Install](https://raw.githubusercontent.com/roko-tech/x-userscripts/main/x-hide-quote-posts/x-hide-quote-posts.user.js) |
+| [X Quran Font](x-quran-font/README.md) | Shows posts with Quran verses in a larger Naskh font, so the diacritics are readable | 1.0.4 | Works on X's redesigned site. [Install](https://raw.githubusercontent.com/roko-tech/x-userscripts/main/x-quran-font/x-quran-font.user.js) |
+| [X Photo Grid](x-photo-grid/README.md) | Restored the classic grid for posts with 2 to 4 photos | 0.1.3 | Does nothing since X's December 2026 redesign |
+| [Twitter Direct](twitter-direct/README.md) (patched) | Replaces `t.co` links with the real URLs | 3.2.1.1 | Patched copy of chocolateboy's script. [Install](https://raw.githubusercontent.com/roko-tech/x-userscripts/main/twitter-direct/twitter-direct.user.js) |
+| [Twitter Media Downloader](twitter-media-downloader/README.md) (patched) | Adds download buttons to photo and video posts | 1.27.1 | Patched copy of AMANE's script. [Install](https://raw.githubusercontent.com/roko-tech/x-userscripts/main/twitter-media-downloader/twitter-media-downloader.user.js) |
 
-1. Select **Use this template** on GitHub and create a private repository.
-2. Clone the new repository.
-3. Complete [PROJECT_SETUP.md](PROJECT_SETUP.md) before implementing the first feature.
-4. Run the starter checks:
+To install one, add [Violentmonkey](https://violentmonkey.github.io/) or [Tampermonkey](https://www.tampermonkey.net/) to your browser, click its **Install** link, approve, and reload x.com. More in the [user guide](docs/user/README.md).
 
-   ```shell
-   python scripts/verify.py
-   python -m unittest discover -s tests -v
-   ```
+Not included: [Video Quality Fixer for X](https://greasyfork.org/scripts/399827) by yuhaofe. Its author states no license, so a modified copy can't be published here.
 
-5. Open a feature issue with acceptance criteria, then work through a short-lived pull request.
+## How updates work
 
-## Operating model
+- The scripts made here point `@updateURL` at their own file on `main`, so every push to `main` reaches every installed copy at the manager's next update check.
+- The patched copies keep their upstream Greasy Fork update links. When upstream releases a new version, the manager replaces the patched copy with it.
 
-```mermaid
-flowchart LR
-    A[Problem and outcome] --> B[Issue and acceptance criteria]
-    B --> C{Material risk or cross-cutting decision?}
-    C -- Yes --> D[RFC and, when accepted, ADR]
-    C -- No --> E[Small implementation plan]
-    D --> E
-    E --> F[Code, tests, and docs in one change]
-    F --> G[CI, review, and risk checks]
-    G --> H[Release with rollback plan]
-    H --> I[Observe, learn, and update current docs]
+## Development
+
+Requires Node.js 22 or later and Python 3.12 or later. Run from the repository root:
+
+```shell
+npm ci
+npm test
+python scripts/verify.py
+python -m unittest discover -s tests -v
+git diff --check
 ```
 
-Documentation is proportional to consequence. A small local fix needs a clear issue, tests, and an accurate pull request. A durable architectural, security, data, API, dependency, or operational decision also needs an RFC or ADR. We preserve decisions and evidence—not every chat message, command, or intermediate thought.
+`npm test` runs every script's tests, plus [tests/userscripts.test.mjs](tests/userscripts.test.mjs), which checks that each script parses and that update links match the file's path. How to change and release a script: [runbook](docs/operations/runbook.md). Repository docs: [docs/README.md](docs/README.md).
 
-## What is included
+## Licenses
 
-| Need | Starting point |
-| --- | --- |
-| Product purpose and measurable outcomes | [Product brief](docs/product/brief.md) |
-| Project and feature delivery | [Project lifecycle](docs/project-lifecycle.md) and [feature lifecycle](docs/feature-lifecycle.md) |
-| Current system shape | [Architecture overview](docs/architecture/overview.md) |
-| Durable decisions | [Architecture decision records](docs/architecture/decisions/README.md) |
-| Larger proposed changes | [Design documents](docs/design/README.md) |
-| Testing strategy | [Testing guide](docs/testing.md) |
-| Threats and secure development | [Threat model](docs/security/threat-model.md) and [security practices](docs/security/secure-development.md) |
-| Deployment and recovery | [Operations runbook](docs/operations/runbook.md), [SLOs](docs/operations/slo.md), and [backup/restore](docs/operations/backup-restore.md) |
-| AI-assisted work | [AGENTS.md](AGENTS.md) and [AI development guide](docs/ai-development.md) |
-| GitHub controls | [GitHub governance](docs/github-governance.md) |
-| Documentation ownership | [Documentation policy](docs/documentation-policy.md) |
-
-The complete documentation map is in [docs/README.md](docs/README.md).
-
-## Defaults
-
-- Start as a modular monolith with explicit boundaries. Split services only after evidence justifies the operational cost.
-- Keep `main` releasable, use short-lived branches, and merge reviewed pull requests after required checks pass.
-- Keep repositories private until a deliberate release review covers licensing, secrets, privacy, security, packaging, and user documentation.
-- Treat deterministic CI, human review, and AI review as complementary controls. None replaces the others.
-- Test observable behavior at the cheapest reliable level, then add integration, platform, and live checks where risk requires them.
-- Keep current-state documentation accurate in the same pull request that changes behavior. Record significant decisions separately in ADRs.
-
-## Definition of done
-
-A change is done only when its acceptance criteria are met; relevant tests pass; security, data, migration, observability, and rollback impacts are handled; affected documentation is current; and the pull request states what was and was not validated.
-
-This starter validates its own structure only. After choosing a stack, extend CI with the real formatter, linter, type checker, tests, build, dependency audit, and—where applicable—installed or deployed behavior checks. A green skeleton check is not evidence that application behavior works.
-
-## License
-
-No license is included because the correct choice depends on ownership and distribution. Select one explicitly during project setup; without a license, normal copyright restrictions apply.
+Each folder carries its own license: MIT for X: Hide Quote Posts, X Quran Font and Twitter Media Downloader, and GPL-3.0 for Twitter Direct. X Photo Grid has no license selected, so normal copyright applies. So do files outside these folders.
