@@ -19,6 +19,17 @@ The repository includes forms for bugs, features, and architecture/RFC proposals
 
 Replace `.github/CODEOWNERS` with real accountable owners. Code ownership improves routing; it becomes an approval gate only when the branch/ruleset requires code-owner review.
 
+## Status for this repository (2026-12-21)
+
+| Control | State | Evidence |
+| --- | --- | --- |
+| Visibility | Private for now. Raw install links and the planned update-link move need it public | `gh api repos/roko-tech/x-userscripts --jq .visibility` |
+| Merge, labels, Actions, Dependabot | Match the baseline; topics set | `python scripts/github_settings.py` reports no differences |
+| Dependabot | Alerts on; updates for GitHub Actions and npm | `.github/dependabot.yml` |
+| CI | Not running yet. Private, GitHub refuses to start the jobs because of the organization's Actions billing (run on `d5d7cd5`). Public repositories get free minutes | All commands passed in a fresh clone on Windows instead |
+| Branch ruleset | Not imported. It needs the CI check names from a first run | `.github/rulesets/main.json` is ready |
+| Secret scanning, private vulnerability reporting | Not enabled. Earlier repositories got HTTP 422 while private; enable them after going public | |
+
 ## Default-branch rules
 
 The desired baseline is encoded in `.github/rulesets/main.json`:
