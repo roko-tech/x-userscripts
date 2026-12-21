@@ -38,6 +38,6 @@ git diff --check
 
 ## Licenses
 
-Each folder carries its own license: MIT for X: Hide Quote Posts, X Quran Font and Twitter Media Downloader, and GPL-3.0 for Twitter Direct. X Photo Grid has no license selected, so normal copyright applies. So do files outside these folders.
+Each folder carries its own license: MIT for X: Hide Quote Posts, X Quran Font and Twitter Media Downloader, and GPL-3.0 for Twitter Direct. X Photo Grid and X Video Quality have no license selected, so normal copyright applies. So do files outside these folders.
 
 An earlier patched copy of yuhaofe's Video Quality Fixer, whose author states no license, was removed on 2026-12-21 but is still in this repository's history (`video-quality-fixer/`). Unless that author grants a license, the history must be rewritten to drop it before this repository is made public.

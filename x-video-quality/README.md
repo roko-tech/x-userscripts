@@ -33,7 +33,7 @@ Updates come from this repository's `main` branch.
 
 - A video already playing keeps its quality when you change the choice; the next one, or a reload, uses the new choice.
 - A higher choice needs a faster connection. With **Best available** the player can't drop to a smaller version when the connection slows, so a video may pause to buffer.
-- Checked with Violentmonkey in Brave. Tampermonkey should work but wasn't tried.
+- Not yet checked as installed in a userscript manager. The live check below ran the code in an open page with the manager's functions stood in for, so the menu, the stored choice and Violentmonkey's page injection are untested there. Tampermonkey wasn't tried either.
 - Relies on X loading the playlist with `XMLHttpRequest`, as it did on 2026-12-21. If X moves to `fetch`, videos play as X picks.
 
 ## Checks

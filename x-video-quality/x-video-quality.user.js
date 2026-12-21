@@ -71,16 +71,15 @@
   }
 
   function rewrite(request, body) {
-    const { maxShortSide } = chosen();
     if (
-      maxShortSide === null ||
       typeof body !== "string" ||
       !body.includes("#EXT-X-STREAM-INF:") ||
       !/\.m3u8(?:[?#]|$)/.test(request.responseURL)
     ) {
       return body;
     }
-    return keepOneVariant(body, maxShortSide);
+    const { maxShortSide } = chosen();
+    return maxShortSide === null ? body : keepOneVariant(body, maxShortSide);
   }
 
   // X's player reads both properties, so both return the rewritten playlist.

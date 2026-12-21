@@ -40,6 +40,7 @@ Properties that must hold:
 | A malicious or broken upstream release replaces a patched copy | Same trust the user gave upstream by installing its script. The manager shows the update | Accepted |
 | A compromised `gm-compat` on unpkg | Version pinned to 1.1.0 and fetched once at install, as upstream does. No integrity hash | Low |
 | A script bug breaks X or acts on the wrong post | Tests per script, live checks before release, rollback by a higher version, disable in the manager | Low |
+| X Video Quality reads every `XMLHttpRequest` response on x.com | It changes only a master playlist (an `.m3u8` URL listing `#EXT-X-STREAM-INF` variants) and returns everything else as it was; tests cover what is left alone. It sends nothing and stores only the chosen quality | Low |
 | A test dependency is compromised | linkedom runs only in tests and is never shipped. Lockfile pinned; Dependabot watches npm; CI installs with `--ignore-scripts` | Low |
 | Secrets or personal data committed | None are needed. History uses the owner's GitHub noreply address. Secret scanning when available | Low |
 | Publishing code the license does not allow | Third-party notices stay in place. The deleted patched copy of Video Quality Fixer (no license) is still in the history; AGENTS.md requires rewriting the history before going public | Medium until the history is rewritten: making the repository public would publish it |
