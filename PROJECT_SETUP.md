@@ -4,7 +4,7 @@ Complete this checklist in the first pull request created from the template. Kee
 
 ## 1. Define the product
 
-- [x] Replace the template description in `README.md` with the project name, purpose, users, and quick start. README lists the five scripts, install links and commands.
+- [x] Replace the template description in `README.md` with the project name, purpose, users, and quick start. README lists the six scripts, install links and commands.
 - [x] Complete [docs/product/brief.md](docs/product/brief.md), including measurable outcomes and explicit non-goals.
 - [x] Name a product owner and technical owner. @rokogan for both.
 
@@ -12,7 +12,7 @@ Complete this checklist in the first pull request created from the template. Kee
 
 - [x] Record runtime, framework, database, deployment target, and important constraints. Plain userscripts run by a userscript manager; no server, database or deployment ([architecture](docs/architecture/overview.md)).
 - [x] Capture consequential choices as ADRs; do not create ADRs for reversible local preferences. ADR-0002: one repository. Script decisions stay in their folders.
-- [x] Add the minimum application skeleton needed for the first vertical slice. The five scripts, imported with their history or added with tests.
+- [x] Add the minimum application skeleton needed for the first vertical slice. The six scripts, imported with their history or added with tests.
 - [x] Update `.gitignore`, `.editorconfig`, and `.env.example` for the selected stack. `.serena/` ignored; `.env.example` says there is no configuration; the starter `.editorconfig` fits.
 - [x] Choose and add an appropriate license before external distribution. Per folder (MIT, GPL-3.0); X Photo Grid and the root have none selected.
 

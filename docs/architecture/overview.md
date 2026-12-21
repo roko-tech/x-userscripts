@@ -28,6 +28,7 @@ Each script is one `.user.js` file that a userscript manager runs on x.com. Ther
 | [x-photo-grid](../../x-photo-grid/docs/architecture/overview.md) | X Photo Grid | `document-start`, page context | none | Nothing |
 | [twitter-direct](../../twitter-direct/README.md) | Twitter Direct (patched) | `document-start` | `unsafeWindow` | Nothing |
 | [twitter-media-downloader](../../twitter-media-downloader/README.md) | Twitter Media Downloader (patched) | document end | `GM_download`, `GM_getValue`, `GM_setValue`, `GM_registerMenuCommand` | Its settings and download history in the manager |
+| [video-quality-fixer](../../video-quality-fixer/README.md) | Video Quality Fixer for X (patched) | document end | none | The chosen quality in x.com's `localStorage` |
 
 The root holds what the scripts share: `package.json` (test dependencies only), CI, the repository validator (`scripts/`), [tests/userscripts.test.mjs](../../tests/userscripts.test.mjs) and these docs.
 

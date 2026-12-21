@@ -11,10 +11,9 @@ Userscripts for X (Twitter), in one place. Each script lives in its own folder w
 | [X Photo Grid](x-photo-grid/README.md) | Restored the classic grid for posts with 2 to 4 photos | 0.1.3 | Does nothing since X's December 2026 redesign |
 | [Twitter Direct](twitter-direct/README.md) (patched) | Replaces `t.co` links with the real URLs | 3.2.1.1 | Patched copy of chocolateboy's script. [Install](https://raw.githubusercontent.com/roko-tech/x-userscripts/main/twitter-direct/twitter-direct.user.js) |
 | [Twitter Media Downloader](twitter-media-downloader/README.md) (patched) | Adds download buttons to photo and video posts | 1.27.1 | Patched copy of AMANE's script. [Install](https://raw.githubusercontent.com/roko-tech/x-userscripts/main/twitter-media-downloader/twitter-media-downloader.user.js) |
+| [Video Quality Fixer for X](video-quality-fixer/README.md) (patched) | Plays videos at the highest quality, or a chosen cap | 0.3.2 | Patched copy of yuhaofe's script. No license: kept only while this repository is private |
 
 To install one, add [Violentmonkey](https://violentmonkey.github.io/) or [Tampermonkey](https://www.tampermonkey.net/) to your browser, click its **Install** link, approve, and reload x.com. More in the [user guide](docs/user/README.md).
-
-Not included: [Video Quality Fixer for X](https://greasyfork.org/scripts/399827) by yuhaofe. Its author states no license, so a modified copy can't be published here.
 
 ## How updates work
 
@@ -38,3 +37,5 @@ git diff --check
 ## Licenses
 
 Each folder carries its own license: MIT for X: Hide Quote Posts, X Quran Font and Twitter Media Downloader, and GPL-3.0 for Twitter Direct. X Photo Grid has no license selected, so normal copyright applies. So do files outside these folders.
+
+Video Quality Fixer's author states no license. Its folder must be removed before this repository is made public, unless the author grants one.

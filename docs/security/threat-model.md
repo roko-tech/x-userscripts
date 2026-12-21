@@ -6,7 +6,7 @@
 
 ## Scope and security objectives
 
-Covers the five userscripts, the way they are installed and updated, and this repository as their update channel. Each folder's own threat model, where present, covers its script in more depth: [X Quran Font](../../x-quran-font/docs/security/threat-model.md) and [X Photo Grid](../../x-photo-grid/docs/security/threat-model.md).
+Covers the six userscripts, the way they are installed and updated, and this repository as their update channel. Each folder's own threat model, where present, covers its script in more depth: [X Quran Font](../../x-quran-font/docs/security/threat-model.md) and [X Photo Grid](../../x-photo-grid/docs/security/threat-model.md).
 
 Properties that must hold:
 
@@ -42,4 +42,4 @@ Properties that must hold:
 | A script bug breaks X or acts on the wrong post | Tests per script, live checks before release, rollback by a higher version, disable in the manager | Low |
 | A test dependency is compromised | linkedom runs only in tests and is never shipped. Lockfile pinned; Dependabot watches npm; CI installs with `--ignore-scripts` | Low |
 | Secrets or personal data committed | None are needed. History uses the owner's GitHub noreply address. Secret scanning when available | Low |
-| Publishing code the license does not allow | Third-party scripts are added only with a license that allows a published modified copy; their notices stay | Low |
+| Publishing code the license does not allow | Third-party notices stay in place. Video Quality Fixer has no license and is kept only while the repository is private; AGENTS.md and its README require removing it before going public | Medium while it is in the repository: making the repository public would publish it |

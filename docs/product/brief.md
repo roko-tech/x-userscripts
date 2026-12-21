@@ -30,7 +30,7 @@ One repository where every X userscript the owner maintains or patches can be in
 
 ## Scope
 
-- In scope: the owner's X userscripts, and minimal patches to third-party X userscripts whose licenses allow publishing them.
+- In scope: the owner's X userscripts, and minimal patches to third-party X userscripts. A patch whose upstream has no license is kept only while the repository is private.
 - Non-goals: a build system or shared library between scripts, publishing to Greasy Fork, long-lived forks of third-party scripts (upstream fixes take over), and support for X's mobile apps.
 
 ## Constraints
