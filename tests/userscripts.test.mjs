@@ -35,6 +35,7 @@ test("finds every userscript", () => {
     "x-hide-quote-posts/x-hide-quote-posts.user.js",
     "x-photo-grid/x-photo-grid.user.js",
     "x-quran-font/x-quran-font.user.js",
+    "x-rtl-posts/x-rtl-posts.user.js",
     "x-video-quality/x-video-quality.user.js",
   ]);
 });

@@ -12,6 +12,7 @@ Userscripts for X (Twitter), in one place. Each script lives in its own folder w
 | [Twitter Direct](twitter-direct/README.md) (patched) | Replaces `t.co` links with the real URLs. Patched copy of chocolateboy's script | 3.2.1.1 | [![Install userscript](https://img.shields.io/badge/Install-userscript-2f81f7?style=for-the-badge&logo=tampermonkey&logoColor=white)](https://raw.githubusercontent.com/roko-tech/x-userscripts/main/twitter-direct/twitter-direct.user.js) |
 | [Twitter Media Downloader](twitter-media-downloader/README.md) (patched) | Adds download buttons to photo and video posts. Patched copy of AMANE's script | 1.27.1 | [![Install userscript](https://img.shields.io/badge/Install-userscript-2f81f7?style=for-the-badge&logo=tampermonkey&logoColor=white)](https://raw.githubusercontent.com/roko-tech/x-userscripts/main/twitter-media-downloader/twitter-media-downloader.user.js) |
 | [X Video Quality](x-video-quality/README.md) | Plays every video at the best quality, or up to 1080p or 720p, picked from the Violentmonkey menu | 1.0.0 | [![Install userscript](https://img.shields.io/badge/Install-userscript-2f81f7?style=for-the-badge&logo=tampermonkey&logoColor=white)](https://raw.githubusercontent.com/roko-tech/x-userscripts/main/x-video-quality/x-video-quality.user.js) |
+| [X RTL Posts](x-rtl-posts/README.md) | Shows Arabic and Hebrew posts right to left, even when they start with an English word or a mention | 1.0.0 | [![Install userscript](https://img.shields.io/badge/Install-userscript-2f81f7?style=for-the-badge&logo=tampermonkey&logoColor=white)](https://raw.githubusercontent.com/roko-tech/x-userscripts/main/x-rtl-posts/x-rtl-posts.user.js) |
 
 To install one, add [Violentmonkey](https://violentmonkey.github.io/) or [Tampermonkey](https://www.tampermonkey.net/) to your browser, click the script's **Install** button, approve, and reload x.com. More in the [user guide](docs/user/README.md).
 
@@ -36,4 +37,4 @@ git diff --check
 
 ## Licenses
 
-Each folder carries its own license: MIT for X: Hide Quote Posts, X Quran Font and Twitter Media Downloader, and GPL-3.0 for Twitter Direct. X Photo Grid and X Video Quality have no license selected, so normal copyright applies. So do files outside these folders.
+Each folder carries its own license: MIT for X: Hide Quote Posts, X Quran Font and Twitter Media Downloader, and GPL-3.0 for Twitter Direct. X Photo Grid, X Video Quality and X RTL Posts have no license selected, so normal copyright applies. So do files outside these folders.
