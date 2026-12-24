@@ -14,3 +14,4 @@ Repository-level changes are documented here, following [Keep a Changelog](https
 - An **Install** button for every script in the README and on each script's page.
 - X Photo Grid 0.2.0, rebuilt for X's redesigned site: one stylesheet shows 2 to 4 photo carousels as the classic grid.
 - X Video Quality 1.0.0, the owner's own script for playing X videos at a chosen quality. It replaces a patched copy of yuhaofe's Video Quality Fixer that was here briefly. That copy has no license, so the history was rewritten to drop it before the repository was made public.
+- X RTL Posts 1.0.0, which shows Arabic and Hebrew posts right to left even when they start with an English word or a mention.

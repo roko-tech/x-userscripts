@@ -24,6 +24,7 @@ CI runs all of them except `git diff --check` on Ubuntu and Windows. `npm test` 
 | [twitter-direct/twitter-direct.test.cjs](../twitter-direct/twitter-direct.test.cjs) | `t.co` replacement in `fetch` responses shaped like X's new API, and that other responses pass through |
 | [twitter-media-downloader/twitter-media-downloader.test.cjs](../twitter-media-downloader/twitter-media-downloader.test.cjs) | Button placement on markup trimmed from X's redesigned site |
 | [x-video-quality/x-video-quality.test.cjs](../x-video-quality/x-video-quality.test.cjs) | Which variant of an HLS master playlist each choice keeps, and the menu |
+| [x-rtl-posts/x-rtl-posts.test.cjs](../x-rtl-posts/x-rtl-posts.test.cjs) | Which posts get a new direction, and that `dir` and X's own elements stay as they were |
 
 The Python validator checks required files, links, text hygiene, action pins, ADR names and the ruleset.
 
@@ -33,7 +34,7 @@ The tests run scripts in a Node VM, so they cannot prove X's real markup, its CS
 
 - X Quran Font: [x-quran-font/docs/testing.md](../x-quran-font/docs/testing.md) keeps a results table.
 - X Photo Grid: [x-photo-grid/docs/testing.md](../x-photo-grid/docs/testing.md).
-- X: Hide Quote Posts, Twitter Direct, Twitter Media Downloader and X Video Quality: the folder's README and changelog note what was checked.
+- X: Hide Quote Posts, Twitter Direct, Twitter Media Downloader, X Video Quality and X RTL Posts: the folder's README and changelog note what was checked.
 
 ## Not yet checked
 

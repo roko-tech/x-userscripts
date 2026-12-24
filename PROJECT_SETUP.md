@@ -14,7 +14,7 @@ Complete this checklist in the first pull request created from the template. Kee
 - [x] Capture consequential choices as ADRs; do not create ADRs for reversible local preferences. ADR-0002: one repository. Script decisions stay in their folders.
 - [x] Add the minimum application skeleton needed for the first vertical slice. The six scripts, imported with their history or added with tests.
 - [x] Update `.gitignore`, `.editorconfig`, and `.env.example` for the selected stack. `.serena/` ignored; `.env.example` says there is no configuration; the starter `.editorconfig` fits.
-- [x] Choose and add an appropriate license before external distribution. Per folder (MIT, GPL-3.0); X Photo Grid, X Video Quality and the root have none selected.
+- [x] Choose and add an appropriate license before external distribution. Per folder (MIT, GPL-3.0); X Photo Grid, X Video Quality, X RTL Posts and the root have none selected.
 
 ## 3. Make commands truthful
 
