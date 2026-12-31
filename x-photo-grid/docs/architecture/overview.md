@@ -2,7 +2,7 @@
 
 - Status: Current
 - Owner: `@rokogan`
-- Last reviewed: 2026-12-21
+- Last reviewed: 2026-12-31
 
 ## System context
 
@@ -21,7 +21,7 @@ navigation.
 
 ## X's carousel
 
-On X's redesigned site (December 2026) a post's media is shaped like this:
+On X's earliest redesigned layout (December 2026) a post's media is shaped like this:
 
 ```text
 div[style*="padding-bottom"]               box: its padding sets the height
@@ -41,6 +41,29 @@ div[style*="padding-bottom"]               box: its padding sets the height
 
 A video slide has no `/photo/N` link. The same shape is used in the timeline,
 on a post's own page and inside quoted posts.
+
+The newest layout (December 2026, live 2026-12-31) uses ScrollSnap instead:
+
+```text
+div[style*="padding-bottom"]               box: its padding sets the height
+  nav[role="navigation"]
+    div
+      div[data-testid="ScrollSnap-prevButtonWrapper"]
+      div[data-testid="ScrollSnap-SwipeableList"]
+        div[role="tablist"][data-testid="ScrollSnap-List"]   scroller
+          div[role="presentation"]        slide
+            div[style*="aspect-ratio"]
+              div
+                div                       link wrapper
+                  a[href$="/photo/N"]     N: the item's position among the post's media
+                    img
+                  div                     badge layer, absolutely positioned
+        button                            X hides these itself
+      div[data-testid="ScrollSnap-nextButtonWrapper"]
+```
+
+Both shapes are handled; the stylesheet matches only carousels with 2 to 4
+slides and photo links 1 to N.
 
 ## Rules
 

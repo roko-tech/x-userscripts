@@ -2,6 +2,12 @@
 
 All notable changes to X Photo Grid are documented here.
 
+## 0.3.0 — 2026-12-31
+
+### Fixed
+
+- Works again after X moved media carousels to its ScrollSnap markup. The stylesheet now matches the new `ScrollSnap-List` scroller, hides the previous/next wrappers, resets the bleed margins, and sizes the new slide wrappers so 2 to 4 photos still render as the 16:9 grid. The earlier bleed-limit carousel layout remains supported.
+
 ## 0.2.0 — 2026-12-21
 
 ### Changed
