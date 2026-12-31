@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         X: Hide Quote Posts
 // @namespace    https://github.com/roko-tech
-// @version      1.10.2
+// @version      1.10.3
 // @description  Hides cross-author quote posts in For You, the "Who to follow" block in the Home feed, and optionally posts you already scrolled past.
 // @author       roko-tech
 // @license      MIT
@@ -140,6 +140,18 @@
         return kind === 'quote' && !videoEmbedPostIds.has(postId);
     }
 
+    // X re-renders parts of a post (its avatar, header link, ...), so a classification can briefly see a
+    // half-rendered state. A post ID that has been a quote stays a quote, and a pending state leaves the current
+    // marks alone, so a hidden or seen post doesn't expand for a frame and make the timeline jump.
+    function settledKind({ postId, kind }, quotePostIds) {
+        if (kind === 'pending' || !postId) return null;
+        if (kind === 'quote') {
+            quotePostIds.add(postId);
+            return kind;
+        }
+        return quotePostIds.has(postId) ? 'quote' : kind;
+    }
+
     // Seen posts are stored as { postId: firstSeenTime }. Keeps the most recent ones within the age limit.
     function pruneSeenPosts(seenPosts, now) {
         return Object.fromEntries(Object.entries(seenPosts)
@@ -181,6 +193,7 @@
             postHrefFromPost,
             classifyPost,
             shouldHidePost,
+            settledKind,
             isForYouSelection,
             pruneSeenPosts,
             parseSeenPosts,
@@ -456,13 +469,16 @@
 
     const pendingPosts = new Set();
     const videoEmbedPostIds = new Set();
+    const quotePostIds = new Set();
     let flushQueued = false;
 
     function flush() {
         flushQueued = false;
         for (const post of pendingPosts) {
             const classification = classifyPost(post);
-            post.toggleAttribute(HIDDEN_ATTR, shouldHidePost(classification, videoEmbedPostIds));
+            const kind = settledKind(classification, quotePostIds);
+            if (kind === null) continue;
+            post.toggleAttribute(HIDDEN_ATTR, shouldHidePost({ postId: classification.postId, kind }, videoEmbedPostIds));
             post.toggleAttribute(SEEN_ATTR, seenBeforeLoad.has(classification.postId)
                 || repeatedPosts.has(classification.postId));
             if (!seenBeforeLoad.has(classification.postId) && !Object.hasOwn(newlySeenPosts, classification.postId)) {
