@@ -6,7 +6,7 @@ Hide posts that quote someone else in X/Twitter's **For You** feed, plus the "Wh
 
 [![Install userscript](https://img.shields.io/badge/Install-userscript-2f81f7?style=for-the-badge&logo=tampermonkey&logoColor=white)](https://raw.githubusercontent.com/roko-tech/x-userscripts/main/x-hide-quote-posts/x-hide-quote-posts.user.js)
 
-[![Version](https://img.shields.io/badge/version-1.10.3-8b5cf6)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-1.10.4-8b5cf6)](CHANGELOG.md)
 [![License](https://img.shields.io/badge/license-MIT-22c55e)](LICENSE)
 [![CI](https://github.com/roko-tech/x-userscripts/actions/workflows/ci.yml/badge.svg)](https://github.com/roko-tech/x-userscripts/actions/workflows/ci.yml)
 

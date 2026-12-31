@@ -2,6 +2,10 @@
 
 All notable changes to X: Hide Quote Posts are documented here.
 
+## 1.10.4 — 2026-12-31
+
+- Quoted video posts stay visible again. X's newest video player shows a link to the original creator inside `[data-testid="videoPlayer"]` while its attribution overlay is visible; the link has no `/video/` suffix and is not inside a `role="group"`, so it was mistaken for a cross-author status link and the post was hidden. The player is now treated as a direct video embed.
+
 ## 1.10.3 — 2026-12-31
 
 - Fixed the timeline jumping again. X re-renders parts of a post (for example its avatar or header link); classifying those half-rendered states briefly expanded a hidden quote post back to full height, then collapsed it again. A post ID that has been classified as a quote now stays hidden, and a pending render leaves the existing hidden and seen marks untouched.
