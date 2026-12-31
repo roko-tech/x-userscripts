@@ -65,3 +65,17 @@ x.com page by running the script's code, not installed through Violentmonkey.
   as ALT.
 - Not done: installing through Violentmonkey and loading x.com fresh with the
   script in place.
+
+2026-12-31, Brave, X's newest ScrollSnap carousel layout. The reviewed
+stylesheet was added to a live post page by running the script's code, not
+installed through Violentmonkey.
+
+- A 3-photo post showed the 16:9 grid (one tall photo on the left, two stacked
+  on the right). Every cell's center hit its own photo link: `/photo/1`,
+  `/photo/2` and `/photo/3`. Clicking the second photo opened X's viewer at
+  `/photo/2`.
+- The previous layout's 15 tests still pass; the new layout adds 13 tests for
+  2 to 4 photos, mixed media, 5 photos, quotes and the badge layer.
+- Not yet checked live in the newest layout: 2-photo and 4-photo posts, posts
+  with 5 or more photos or mixed video, quote cards, and a fresh page load
+  through Violentmonkey.

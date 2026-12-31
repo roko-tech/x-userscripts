@@ -26,9 +26,20 @@ const photos = (id, count) => Array.from({ length: count }, (_, i) =>
     `<div><a href="/alice/status/${id}/photo/${i + 1}"><img src="https://pbs.twimg.com/media/x${i}.jpg"></a></div>`).join('');
 const quoteWithVideo = `<div data-slot="embedded-tweet-frame" role="link" data-href="/bob/status/2000"><article><a href="/bob/status/2000"></a>
   <div role="group" aria-label="Video"><div><div><video></video></div></div></div></article></div>`;
+// X's newest quote card has no embedded-tweet-frame slot: it is a role=link block with the quoted author's avatar.
+const newQuoteCard = (inner) => `<div role="link" class="quote-card"><div data-testid="Tweet-User-Avatar"><div data-testid="UserAvatar-Container-bob"></div></div><div data-testid="testCondensedMedia">${inner}</div></div>`;
+const quoteWithNewPhotos = newQuoteCard('<a href="/bob/status/2000/photo/1"><img src="https://pbs.twimg.com/media/q1.jpg"></a><a href="/bob/status/2000/photo/2"><img src="https://pbs.twimg.com/media/q2.jpg"></a>');
+const quoteWithNewVideo = newQuoteCard('<video></video>');
 // The post opened on its own page: a plain article, and an action bar without an id.
 const focal = `<li data-index="0"><div tabindex="-1" data-navigation-stop><article><a href="/carol/status/3000"></a>
   <div dir="auto" lang="ar">text</div><div><a href="/carol/status/3000/photo/1"><img src="https://pbs.twimg.com/media/y.jpg"></a></div>
+  ${bar.replace(' id="_r_9_-counts"', '')}</article></div></li>`;
+// A post's own page in the newest layout can list a quoted photo link before the header time link.
+const focalWithQuote = `<li data-index="0"><div tabindex="-1" data-navigation-stop><article>
+  <div role="link" class="quote-card"><div data-testid="Tweet-User-Avatar"><div data-testid="UserAvatar-Container-bob"></div></div>
+    <div data-testid="testCondensedMedia"><a href="/bob/status/2000/photo/1"><img src="https://pbs.twimg.com/media/q1.jpg"></a><a href="/bob/status/2000/photo/2"><img src="https://pbs.twimg.com/media/q2.jpg"></a></div></div>
+  <a href="/carol/status/3000"><time></time></a>
+  <div data-testid="tweetPhoto"><a href="/carol/status/3000/photo/1"><img src="https://pbs.twimg.com/media/y1.jpg"></a><a href="/carol/status/3000/photo/2"><img src="https://pbs.twimg.com/media/y2.jpg"></a></div>
   ${bar.replace(' id="_r_9_-counts"', '')}</article></div></li>`;
 const grid = `<li data-index="0"><div role="list">
   <div role="listitem"><div role="link"><a href="/dave/status/4000"></a><a href="/dave/status/4000/photo/1"><img src="https://pbs.twimg.com/media/z.jpg"></a></div></div>
@@ -94,12 +105,46 @@ test('a quoted video gets no button and does not stop later posts in the same ba
     assert.deepEqual(postIds(postButtons(document)), ['1005']);
 });
 
+test('photos and video inside a newest-layout quote card get no button and do not count as the post\'s media', async () => {
+    const { document, add } = await load();
+    add(
+        post('1010', quoteWithNewPhotos)
+        + post('1012', quoteWithNewVideo)
+        + post('1011', photos('1011', 1))
+        + post('1013', photos('1013', 1) + quoteWithNewPhotos)
+        + post('1014', photos('1014', 3) + quoteWithNewPhotos),
+    );
+
+    assert.deepEqual(postIds(postButtons(document)), ['1011', '1013', '1014']);
+    assert.equal(document.querySelectorAll('.tmd-down').length, 6);
+    assert.equal(document.querySelectorAll('.tmd-img').length, 3);
+    assert.equal(document.querySelectorAll('[role="link"] .tmd-down').length, 0);
+});
+
 test('the post opened on its own page gets one clean button', async () => {
     const { document, add } = await load();
     add(focal);
     const buttons = document.querySelectorAll('article:not([role]) .tmd-down');
     assert.equal(buttons.length, 1);
     assert.equal(buttons[0].querySelectorAll('button').length, 1);
+});
+
+test('on a post page, uses the header time link when a quoted photo link comes first', async () => {
+    const { document, TMD, add } = await load();
+    const captured = [];
+    TMD.click = (button, statusId, isExist, index) => captured.push({ statusId, index });
+    add(focalWithQuote);
+
+    const action = document.querySelector('.tmd-down:not(.tmd-img)');
+    const perPhoto = document.querySelectorAll('.tmd-img');
+    assert.equal(action.querySelector('button').getAttribute('aria-label'), 'Download');
+    assert.equal(perPhoto.length, 2);
+    action.onclick();
+    perPhoto[1].onclick({ preventDefault() {} });
+    assert.deepEqual(captured, [
+        { statusId: '3000', index: undefined },
+        { statusId: '3000', index: '2' },
+    ]);
 });
 
 test('profile media grid tiles get buttons; other lists are left alone', async () => {

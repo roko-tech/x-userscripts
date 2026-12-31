@@ -7,7 +7,7 @@
 // @description:ja ワンクリックで動画・画像を保存する。
 // @description:zh-cn 一键保存视频/图片
 // @description:zh-tw 一鍵保存視頻/圖片
-// @version     1.27.1
+// @version     1.27.1.1
 // @author      AMANE
 // @namespace   none
 // @match       https://twitter.com/*
@@ -24,6 +24,7 @@
 // @updateURL https://update.greasyfork.org/scripts/423001/Twitter%20Media%20Downloader.meta.js
 // ==/UserScript==
 /* jshint esversion: 8 */
+// Local patch 1.27.1.1 (2026-12-31): ignore media inside X's newest quote cards (marked "Local patch" below).
 // Local patch 1.27.1 (2026-12-21): download buttons work again on X's redesigned site (marked "Local patch" below).
 // Earlier local changes, kept: @match https://x.com/* (upstream 1.27 matches only twitter.com), and sturdier
 // reading of X's TweetDetail response (marked below).
@@ -60,11 +61,18 @@ const TMD = (function () {
     },
     addButtonTo: function (article) {
       if (article.dataset.detected) return;
-      // Local patch: media inside a quoted post's card belongs to the quoted post, not to this one.
+      // Local patch: media inside a quoted post's card belongs to the quoted post, not to this one. X's newest quote
+      // card has no embedded-tweet-frame slot; it is a role=link block holding the quoted author's avatar.
+      let frame_selector = '[data-slot="embedded-tweet-frame"], div[role="link"]:has([data-testid^="UserAvatar-Container-"])';
       let own = el => {
-        let frame = el.closest('[data-slot="embedded-tweet-frame"]');
+        let frame = el.closest(frame_selector);
         return !frame || !article.contains(frame);
       };
+      // Local patch: on a post's own page a quoted media link can come before the header time in the DOM.
+      let status_link = article.querySelector('a[href*="/status/"] time')?.closest('a[href*="/status/"]')
+        || Array.from(article.querySelectorAll('a[href*="/status/"]')).find(own)
+        || article.querySelector('a[href*="/status/"]');
+      let status_id = status_link?.href.split('/status/').pop().split('/').shift();
       let media_selector = [
         'a[href*="/photo/1"]',
         'div[role="progressbar"]',
@@ -81,12 +89,11 @@ const TMD = (function () {
       let btn_group = Array.from(article.querySelectorAll('div[role="group"]')).find(group => own(group) && is_new_bar(group)) || article.querySelector('div[role="group"]:last-of-type, ul.tweet-actions, ul.tweet-detail-actions');
       let new_layout = !!btn_group && is_new_bar(btn_group);
       // Local patch: a quoted post's card has no action bar; a group there (such as its video player) is not one.
-      if (article.closest('[data-slot="embedded-tweet-frame"]')) btn_group = null;
+      if (article.closest(frame_selector)) btn_group = null;
       // Local patch: in X's redesigned action bar, copy the reply button, the plainest one.
       let btn_share = btn_group && (new_layout ? btn_group.firstElementChild : Array.from(btn_group.querySelectorAll(':scope>div>div, li.tweet-action-item>a, li.tweet-detail-action-item>a')).pop()?.parentNode);
       article.dataset.detected = 'true';
-      if (media && btn_share) {
-        let status_id = article.querySelector('a[href*="/status/"]').href.split('/status/').pop().split('/').shift();
+      if (media && btn_share && status_id) {
         let btn_down = btn_share.cloneNode(true);
         if (is_tweetdeck) {
           btn_down.firstElementChild.innerHTML = '<svg viewBox="0 0 24 24" style="width: 18px; height: 18px;">' + this.svg + '</svg>';
@@ -112,8 +119,7 @@ const TMD = (function () {
       }
       // Local patch: only this post's photos; the unused action bar lookup here threw on X's redesigned site.
       let imgs = Array.from(article.querySelectorAll('a[href*="/photo/"]')).filter(own);
-      if (imgs.length > 1) {
-        let status_id = article.querySelector('a[href*="/status/"]').href.split('/status/').pop().split('/').shift();
+      if (imgs.length > 1 && status_id) {
         imgs.forEach(img => {
           let index = img.href.split('/status/').pop().split('/').pop();
           let is_exist = history.indexOf(status_id) >= 0;

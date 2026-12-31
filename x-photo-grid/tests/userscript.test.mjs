@@ -35,6 +35,23 @@ function quote(media) {
   return `<div data-slot="embedded-tweet-frame"><div role="article" data-href="/other/status/2"><article role="none"><div id="quote-attachments">${media}</div></article></div></div>`;
 }
 
+// Markup shaped like X's newest ScrollSnap carousel (checked live 2026-12-31).
+// A photo slide links to /photo/N; a video slide has no such link. The badge
+// layer sits above the link, so stretching it would catch clicks meant for X's viewer.
+function snapSlide(kind, position) {
+  const media =
+    kind === "photo"
+      ? `<a href="/someone/status/1/photo/${position}" aria-label="Image"><div><div data-testid="tweetPhoto"><img alt="Image" src="photo.jpg"></div></div></a><div class="badges"><div><div></div></div></div>`
+      : `<video poster="poster.jpg"></video><img alt="" src="poster.jpg"><div class="badges"></div>`;
+  return `<div role="presentation" class="slide"><div class="slide-inner" style="aspect-ratio: 0.8 / 1"><div class="media"><div class="link-wrapper">${media}</div></div></div></div>`;
+}
+
+function snapCarousel(kinds) {
+  return `<div class="box" style="padding-bottom: 68%"><nav role="navigation"><div><div class="previous" data-testid="ScrollSnap-prevButtonWrapper"><button aria-label="Previous media"></button></div><div data-testid="ScrollSnap-SwipeableList"><div class="scroller" role="tablist" data-testid="ScrollSnap-List" style="margin-left: -14px; padding-left: 16px; margin-right: -14px; padding-right: 16px;">${kinds
+    .map((kind, index) => snapSlide(kind, index + 1))
+    .join("")}</div><button></button><button></button></div><div class="next" data-testid="ScrollSnap-nextButtonWrapper"><button aria-label="Next media"></button></div></div></nav></div>`;
+}
+
 const singlePhoto = `<div class="box" style="padding-bottom: 56%"><div class="fill"><a href="/someone/status/1/photo/1"><img alt="Image" src="photo.jpg"></a></div></div>`;
 
 function load(body) {
@@ -145,4 +162,77 @@ test("a grid in a quote leaves the quoting post's own carousel alone", () => {
 
   assert.equal(styled(own), "");
   assert.match(styled(quoted), /display: grid/);
+});
+
+for (const count of [2, 3, 4]) {
+  test(`newest layout: ${count} photos become a 16:9 grid and hide the ScrollSnap arrows`, () => {
+    const { document, styled } = load(post(snapCarousel(photos(count))));
+
+    assert.match(styled(document.querySelector(".box")), /padding-bottom: 56\.25% !important/);
+    assert.match(styled(document.querySelector(".scroller")), /display: grid !important/);
+    assert.match(styled(document.querySelector(".previous")), /display: none !important/);
+    assert.match(styled(document.querySelector(".next")), /display: none !important/);
+    for (const element of document.querySelectorAll(".slide")) {
+      assert.match(styled(element), /aspect-ratio: auto !important/);
+    }
+  });
+}
+
+test("newest layout: the first photo spans both rows in a 3-photo grid", () => {
+  const { document, styled } = load(post(snapCarousel(photos(3))));
+  const [first, ...others] = document.querySelectorAll(".slide");
+
+  assert.match(styled(first), /grid-row: span 2/);
+  for (const element of others) {
+    assert.doesNotMatch(styled(element), /grid-row/);
+  }
+
+  const four = load(post(snapCarousel(photos(4))));
+  assert.doesNotMatch(four.styled(four.document.querySelector(".slide")), /grid-row/);
+});
+
+test("newest layout: only the photo link fills a cell, not the badge layer above it", () => {
+  const { document, styled } = load(post(snapCarousel(photos(2))));
+
+  for (const selector of [".slide-inner", ".media", ".link-wrapper", "a", "img"]) {
+    assert.match(styled(document.querySelector(selector)), /height: 100% !important/, selector);
+  }
+  assert.equal(styled(document.querySelector(".badges")), "");
+});
+
+const snapLeftAlone = {
+  "5 photos": snapCarousel(photos(5)),
+  "a video and a photo": snapCarousel(["video", "photo"]),
+  "a photo and a video": snapCarousel(["photo", "video"]),
+  "3 photos and a video": snapCarousel(["photo", "photo", "photo", "video"]),
+  "2 videos": snapCarousel(["video", "video"]),
+  "1 photo in a carousel": snapCarousel(photos(1)),
+};
+
+for (const [name, media] of Object.entries(snapLeftAlone)) {
+  test(`newest layout: ${name} are left as X shows them`, () => {
+    const { document, styled } = load(post(media));
+
+    for (const element of document.body.querySelectorAll("*")) {
+      assert.equal(styled(element), "", element.className || element.tagName);
+    }
+  });
+}
+
+test("newest layout: a grid in a quoted post leaves the quoting post's own carousel alone", () => {
+  const quoted = `<div class="quote-card" role="link">${snapCarousel(photos(2))}</div>`;
+  const { document, styled } = load(post(snapCarousel(photos(5)), quoted));
+  const own = document.querySelectorAll(".scroller")[0];
+  const quotedScroller = document.querySelectorAll(".scroller")[1];
+
+  assert.equal(styled(own), "");
+  assert.match(styled(quotedScroller), /display: grid/);
+});
+
+test("newest layout: adds one stylesheet and changes nothing else", () => {
+  const { before, document, style } = load(post(snapCarousel(photos(2))));
+
+  assert.equal(document.querySelectorAll("style").length, 1);
+  assert.equal(style.parentNode, document.documentElement);
+  assert.equal(document.body.innerHTML, before);
 });
