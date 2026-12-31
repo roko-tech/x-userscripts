@@ -11,6 +11,7 @@ const {
     postHrefFromPost,
     classifyPost,
     shouldHidePost,
+    settledKind,
     isForYouSelection,
     pruneSeenPosts,
     parseSeenPosts,
@@ -153,6 +154,31 @@ test('hides only cross-author quotes', () => {
         assert.equal(shouldHidePost({ postId: '1', kind }, new Set()), false, kind);
     }
     assert.equal(shouldHidePost({ postId: '1', kind: 'quote' }, new Set()), true);
+});
+
+test('keeps a known quote hidden while X renders a half-rendered state', () => {
+    const quotePostIds = new Set();
+    const quote = classifyPost(fixture('new-quote-text'));
+    const original = classifyPost(fixture('new-original'));
+    const pending = classifyPost(fixture('new-pending'));
+
+    assert.equal(settledKind(quote, quotePostIds), 'quote');
+    assert.equal(settledKind(original, quotePostIds), 'quote');
+    assert.equal(settledKind(pending, quotePostIds), null);
+    assert.ok(quotePostIds.has('1000'));
+});
+
+test('still settles a quote whose quotation renders after its permalink', () => {
+    const quotePostIds = new Set();
+
+    assert.equal(settledKind(classifyPost(fixture('new-original')), quotePostIds), 'original');
+    assert.equal(settledKind(classifyPost(fixture('new-quote-text')), quotePostIds), 'quote');
+    assert.ok(quotePostIds.has('1000'));
+});
+
+test('leaves hidden and seen marks alone while a post is pending', () => {
+    assert.match(userscriptSource, /if \(kind === null\) continue;/);
+    assert.match(userscriptSource, /const kind = settledKind\(classification, quotePostIds\);/);
 });
 
 test('hides only the heading and account rows of a feed "Who to follow" block', () => {

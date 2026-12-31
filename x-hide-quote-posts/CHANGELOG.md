@@ -2,6 +2,10 @@
 
 All notable changes to X: Hide Quote Posts are documented here.
 
+## 1.10.3 — 2026-12-31
+
+- Fixed the timeline jumping again. X re-renders parts of a post (for example its avatar or header link); classifying those half-rendered states briefly expanded a hidden quote post back to full height, then collapsed it again. A post ID that has been classified as a quote now stays hidden, and a pending render leaves the existing hidden and seen marks untouched.
+
 ## 1.10.2 — 2026-12-31
 
 - Works again after X's latest layout change. A post no longer has a `data-href` attribute and its quote card no longer has the `embedded-tweet-frame` slot, so quote posts were no longer hidden and scrolled-past posts were no longer remembered by their post ID.
