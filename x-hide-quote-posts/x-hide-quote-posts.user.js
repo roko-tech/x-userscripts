@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         X: Hide Quote Posts
 // @namespace    https://github.com/roko-tech
-// @version      1.10.3
+// @version      1.10.4
 // @description  Hides cross-author quote posts in For You, the "Who to follow" block in the Home feed, and optionally posts you already scrolled past.
 // @author       roko-tech
 // @license      MIT
@@ -33,8 +33,9 @@
     const QUOTE_AVATAR_SELECTOR = '[role="link"] [data-testid^="UserAvatar-Container-"]';
     const NESTED_QUOTE_PREVIEW_SELECTOR = '[data-testid="nestedQuotePreview"]';
     const USER_AVATAR_PREFIX = 'UserAvatar-Container-';
-    // A post showing another post's video links to that post from inside the video player.
-    const VIDEO_SELECTOR = '[role="group"]:has(video), a[href*="/video/"]';
+    // A post showing another post's video links to that post from inside the video player. The newest player
+    // exposes that attribution link only while its overlay is shown; it sits inside [data-testid="videoPlayer"].
+    const VIDEO_SELECTOR = '[role="group"]:has(video), [data-testid="videoPlayer"]:has(video), a[href*="/video/"]';
     // The feed shows "Who to follow" as separate timeline rows: a heading row, then one row per suggested account.
     const WHO_TO_FOLLOW_ROW_SELECTOR = '[data-testid="primaryColumn"] [data-testid="cellInnerDiv"]'
         + ':is(:has([data-testid="UserCell"]), :has(+ [data-testid="cellInnerDiv"] [data-testid="UserCell"]))';

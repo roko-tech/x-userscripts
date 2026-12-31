@@ -19,6 +19,8 @@ The `new-*.html` fixtures are trimmed copies of markup from X's latest layout, c
 | `new-nested-self-quote.html` | `new-quote-nested.html` | Quoted author renamed to the post author |
 | `new-pending.html` | `new-quote-text.html` | The post's header time link removed |
 
+`new-video-embed-attribution.html` is a trimmed copy of the newest quoted-video player: its original-creator link sits inside `[data-testid="videoPlayer"]` and only appears while the attribution overlay is shown.
+
 `home-timeline-page.json` is a hand-built, trimmed `HomeTimeline` response. Its paths for plain posts, quoted posts, posts in a `TweetWithVisibilityResults` wrapper, conversation modules, and reposts (`legacy.retweeted_status_results`) match real responses from 2026-12-21.
 
 When X changes its markup, capture fresh copies the same way and rerun `npm test`.

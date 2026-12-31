@@ -73,6 +73,15 @@ test('keeps a newest-layout direct video embed visible', () => {
     assert.equal(classifyPost(fixture('new-video-embed')).kind, 'video-embed');
 });
 
+test('keeps a newest-layout video quote visible when its attribution link appears in the player', () => {
+    const post = classifyPost(fixture('new-video-embed-attribution'));
+    const quotePostIds = new Set();
+
+    assert.equal(post.kind, 'video-embed');
+    assert.equal(settledKind(post, quotePostIds), 'video-embed');
+    assert.equal(shouldHidePost(post, new Set()), false);
+});
+
 test('waits for the newest-layout post permalink before deciding', () => {
     assert.deepEqual(classifyPost(fixture('new-pending')), { postId: null, kind: 'pending' });
 });
