@@ -2,6 +2,12 @@
 
 All notable changes to X: Hide Quote Posts are documented here.
 
+## 1.10.2 — 2026-12-31
+
+- Works again after X's latest layout change. A post no longer has a `data-href` attribute and its quote card no longer has the `embedded-tweet-frame` slot, so quote posts were no longer hidden and scrolled-past posts were no longer remembered by their post ID.
+- Seen posts are hidden again in the new feed: rows are `div[data-testid="cellInnerDiv"]` elements instead of `li` elements.
+- The two header icons sit beside the For you / Following tabs again instead of stacking below them.
+
 ## 1.10.1 — 2026-12-21
 
 - Moved to [roko-tech/x-userscripts](https://github.com/roko-tech/x-userscripts), with the other X scripts. Installed copies now check that repository for updates. No change in behavior.

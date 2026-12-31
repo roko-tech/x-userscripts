@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         X: Hide Quote Posts
 // @namespace    https://github.com/roko-tech
-// @version      1.10.1
+// @version      1.10.2
 // @description  Hides cross-author quote posts in For You, the "Who to follow" block in the Home feed, and optionally posts you already scrolled past.
 // @author       roko-tech
 // @license      MIT
@@ -18,11 +18,21 @@
 (function () {
     'use strict';
 
-    // X names the post an element shows in its data-href; for a repost, that is the reposted post.
-    const POST_SELECTOR = '[role="article"][data-href*="/status/"]';
+    // X's earlier layout names the shown post in data-href; the newest layout marks it with the tweet test ID
+    // and links its header time to the post. For a repost, that is the reposted post.
+    const POST_SELECTORS = [
+        '[role="article"][data-href*="/status/"]',
+        '[role="article"][data-testid="tweet"]'
+    ];
+    const POST_SELECTOR = POST_SELECTORS.join(', ');
     const STATUS_LINK_SELECTOR = 'a[href*="/status/"]';
     // A quote inside the quoted post gets a smaller preview without this slot; only the directly quoted post counts.
     const QUOTE_CARD_SELECTOR = '[data-slot="embedded-tweet-frame"]';
+    // The newest layout has no quoted-post slot: its quote card is a role=link block holding the quoted author's
+    // avatar, and an inner quote is marked nestedQuotePreview so it can be ignored.
+    const QUOTE_AVATAR_SELECTOR = '[role="link"] [data-testid^="UserAvatar-Container-"]';
+    const NESTED_QUOTE_PREVIEW_SELECTOR = '[data-testid="nestedQuotePreview"]';
+    const USER_AVATAR_PREFIX = 'UserAvatar-Container-';
     // A post showing another post's video links to that post from inside the video player.
     const VIDEO_SELECTOR = '[role="group"]:has(video), a[href*="/video/"]';
     // The feed shows "Who to follow" as separate timeline rows: a heading row, then one row per suggested account.
@@ -32,14 +42,20 @@
     // with an attribute X never touches.
     const HIDDEN_ATTR = 'data-x-hide-quote-posts-hidden';
     const SEEN_ATTR = 'data-x-hide-quote-posts-seen';
-    const SEEN_ROW_SELECTOR = `main li:has(> [${SEEN_ATTR}])`;
+    // Earlier layouts put a post in an li row; the newest one puts it inside a cellInnerDiv feed row.
+    const SEEN_ROW_SELECTORS = [
+        `main li:has(> [${SEEN_ATTR}])`,
+        `main [data-testid="cellInnerDiv"]:has([${SEEN_ATTR}])`
+    ];
+    const SEEN_ROW_SELECTOR = SEEN_ROW_SELECTORS.join(', ');
     const FILTER_ACTIVE_CLASS = 'x-hide-quote-posts-active';
     const HOME_FEED_CLASS = 'x-hide-quote-posts-home';
     const SEEN_ACTIVE_CLASS = 'x-hide-quote-posts-seen-active';
     // Rows collapse to 1px rather than display: none: X's feed ignores a row that measures 0px and keeps its
     // full-height gap.
-    const COLLAPSED_ROW_SELECTOR = `html.${HOME_FEED_CLASS} ${WHO_TO_FOLLOW_ROW_SELECTOR}, html.${SEEN_ACTIVE_CLASS} ${SEEN_ROW_SELECTOR}`;
-    const COLLAPSED_SELECTOR = `:is(html.${FILTER_ACTIVE_CLASS} ${POST_SELECTOR}[${HIDDEN_ATTR}], ${COLLAPSED_ROW_SELECTOR})`;
+    const COLLAPSED_ROW_SELECTOR = `html.${HOME_FEED_CLASS} ${WHO_TO_FOLLOW_ROW_SELECTOR}, `
+        + SEEN_ROW_SELECTORS.map((selector) => `html.${SEEN_ACTIVE_CLASS} ${selector}`).join(', ');
+    const COLLAPSED_SELECTOR = `:is(${POST_SELECTORS.map((selector) => `html.${FILTER_ACTIVE_CLASS} ${selector}[${HIDDEN_ATTR}]`).join(', ')}, ${COLLAPSED_ROW_SELECTOR})`;
     const NAV_STOP_ATTR = 'data-navigation-stop';
     const BUTTON_CLASS = 'x-hide-quote-posts-button';
     const TOGGLE_ID = 'x-hide-quote-posts-toggle';
@@ -60,6 +76,24 @@
         return author === 'web' && href.includes('/i/web/status/') ? null : author;
     }
 
+    // The newest layout dropped data-href from a post. Its header time links to the post; a quote card's time is
+    // not a link, so this does not pick up the quoted post.
+    function postHrefFromPost(post) {
+        const dataHref = post.getAttribute('data-href');
+        if (statusIdFromHref(dataHref)) return dataHref;
+        return post.querySelector('a[href*="/status/"] time')?.closest('a[href*="/status/"]')?.getAttribute('href') ?? null;
+    }
+
+    function quotedAuthorsFromPost(post) {
+        const legacyAuthors = Array.from(post.querySelectorAll(QUOTE_CARD_SELECTOR))
+            .map((card) => authorFromStatusHref(card.getAttribute('data-href')))
+            .filter(Boolean);
+        const redesignedAuthors = Array.from(post.querySelectorAll(QUOTE_AVATAR_SELECTOR))
+            .filter((avatar) => !avatar.closest(NESTED_QUOTE_PREVIEW_SELECTOR))
+            .map((avatar) => avatar.getAttribute('data-testid').slice(USER_AVATAR_PREFIX.length).toLowerCase());
+        return legacyAuthors.concat(redesignedAuthors);
+    }
+
     function isForYouSelection(pathname, selectedTabIndex) {
         return pathname === '/home' && selectedTabIndex === 0;
     }
@@ -67,15 +101,13 @@
     // Returns { postId, kind }, where kind is one of:
     // 'pending' (X has not rendered enough yet), 'original', 'self-quote', 'quote', 'video-embed'.
     function classifyPost(post) {
-        const postHref = post.getAttribute('data-href');
+        const postHref = postHrefFromPost(post);
         const postId = statusIdFromHref(postHref);
         if (!postId) return { postId, kind: 'pending' };
 
         const postAuthor = authorFromStatusHref(postHref);
 
-        const quotedAuthors = Array.from(post.querySelectorAll(QUOTE_CARD_SELECTOR))
-            .map((card) => authorFromStatusHref(card.getAttribute('data-href')))
-            .filter(Boolean);
+        const quotedAuthors = quotedAuthorsFromPost(post);
 
         if (quotedAuthors.length > 0) {
             if (postAuthor === null) return { postId, kind: 'pending' };
@@ -146,12 +178,15 @@
         module.exports = {
             statusIdFromHref,
             authorFromStatusHref,
+            postHrefFromPost,
             classifyPost,
             shouldHidePost,
             isForYouSelection,
             pruneSeenPosts,
             parseSeenPosts,
             timelinePostIds,
+            POST_SELECTOR,
+            toggleButtonAnchor,
             WHO_TO_FOLLOW_ROW_SELECTOR,
             SEEN_ROW_SELECTOR,
             COLLAPSED_SELECTOR
@@ -259,12 +294,27 @@
             : 'Hide posts you already scrolled past, starting from your next visit');
     }
 
-    // They sit in the timeline header, between the For you / Following tabs and X's own buttons.
+    // They sit in the timeline header, between the For you / Following tabs and X's own buttons. In the newest
+    // layout the tabs live in a ScrollSnap carousel whose parent is a block; inserting the buttons there stacks
+    // them under the tabs, so they go after the column that holds the carousel instead.
+    function toggleButtonAnchor(tabList) {
+        const nav = tabList.closest('main nav[role="navigation"]');
+        const carousel = tabList.parentElement?.getAttribute('data-testid') === 'ScrollSnap-SwipeableList';
+        return carousel && nav?.parentElement?.parentElement ? nav.parentElement : tabList;
+    }
+
     function ensureToggleButtons() {
         const tabList = document.querySelector('main [role="tablist"]');
         if (!tabList) return;
-        if (tabList.nextElementSibling !== toggleButton) tabList.after(toggleButton);
-        if (toggleButton.nextElementSibling !== seenButton) toggleButton.after(seenButton);
+        const anchor = toggleButtonAnchor(tabList);
+        const parent = anchor.parentElement;
+        if (!parent) return;
+        if (toggleButton.parentElement !== parent || toggleButton.previousElementSibling !== anchor) {
+            anchor.after(toggleButton);
+        }
+        if (seenButton.parentElement !== parent || seenButton.previousElementSibling !== toggleButton) {
+            toggleButton.after(seenButton);
+        }
     }
 
     let filterActive = false;
@@ -455,6 +505,6 @@
         childList: true,
         subtree: true,
         attributes: true,
-        attributeFilter: ['href', 'data-href', 'aria-selected']
+        attributeFilter: ['href', 'data-href', 'data-testid', 'aria-selected']
     });
 })();

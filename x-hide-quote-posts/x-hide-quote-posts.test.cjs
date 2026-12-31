@@ -8,12 +8,15 @@ const { parseHTML } = require('linkedom');
 const {
     statusIdFromHref,
     authorFromStatusHref,
+    postHrefFromPost,
     classifyPost,
     shouldHidePost,
     isForYouSelection,
     pruneSeenPosts,
     parseSeenPosts,
     timelinePostIds,
+    POST_SELECTOR,
+    toggleButtonAnchor,
     WHO_TO_FOLLOW_ROW_SELECTOR,
     SEEN_ROW_SELECTOR,
     COLLAPSED_SELECTOR
@@ -46,6 +49,53 @@ test('extracts post IDs from relative and absolute status URLs', () => {
 
 test('keeps an original post whose links all belong to that post', () => {
     assert.deepEqual(classifyPost(fixture('original')), { postId: '1000', kind: 'original' });
+});
+
+test('reads the post permalink from the header time in the newest layout', () => {
+    const post = fixture('new-original');
+
+    assert.equal(postHrefFromPost(post), '/alice/status/1000');
+    assert.deepEqual(classifyPost(post), { postId: '1000', kind: 'original' });
+});
+
+test('hides the newest-layout quote card, including media and nested quote variants', () => {
+    assert.equal(classifyPost(fixture('new-quote-text')).kind, 'quote');
+    assert.equal(classifyPost(fixture('new-quote-media')).kind, 'quote');
+    assert.equal(classifyPost(fixture('new-quote-nested')).kind, 'quote');
+});
+
+test('ignores the nested quote inside a newest-layout self-quote', () => {
+    assert.equal(classifyPost(fixture('new-nested-self-quote')).kind, 'self-quote');
+});
+
+test('keeps a newest-layout direct video embed visible', () => {
+    assert.equal(classifyPost(fixture('new-video-embed')).kind, 'video-embed');
+});
+
+test('waits for the newest-layout post permalink before deciding', () => {
+    assert.deepEqual(classifyPost(fixture('new-pending')), { postId: null, kind: 'pending' });
+});
+
+test('selects both legacy and newest-layout posts', () => {
+    const { document } = parseHTML('<!doctype html><html><body><main>'
+        + '<div id="old" role="article" data-href="/alice/status/1000"></div>'
+        + '<div id="new" role="article" data-testid="tweet"></div>'
+        + '<div id="other" role="article" data-testid="other"></div>'
+        + '</main></body></html>');
+
+    assert.deepEqual([...document.querySelectorAll(POST_SELECTOR)].map((post) => post.id), ['old', 'new']);
+});
+
+test('puts the header buttons after the tab carousel column in the newest layout', () => {
+    const { document } = parseHTML('<!doctype html><html><body><main>'
+        + '<div id="row"><div id="column"><nav role="navigation"><div>'
+        + '<div data-testid="ScrollSnap-SwipeableList"><div id="new-tabs" role="tablist"></div></div>'
+        + '</div></nav></div><div id="actions"></div></div>'
+        + '<div id="old-row"><div id="old-tabs" role="tablist"></div><div id="old-actions"></div></div>'
+        + '</main></body></html>');
+
+    assert.equal(toggleButtonAnchor(document.getElementById('new-tabs')).id, 'column');
+    assert.equal(toggleButtonAnchor(document.getElementById('old-tabs')).id, 'old-tabs');
 });
 
 test('hides a cross-author quote card', () => {
@@ -125,7 +175,7 @@ test('leaves account rows outside the timeline column alone', () => {
 test('collapses "Who to follow" and seen rows only on the Home feed, to 1px so X\'s feed closes the gap', () => {
     assert.match(
         userscriptSource,
-        /COLLAPSED_ROW_SELECTOR = `html\.\$\{HOME_FEED_CLASS\} \$\{WHO_TO_FOLLOW_ROW_SELECTOR\}, html\.\$\{SEEN_ACTIVE_CLASS\} \$\{SEEN_ROW_SELECTOR\}`/
+        /COLLAPSED_ROW_SELECTOR = `html\.\$\{HOME_FEED_CLASS\} \$\{WHO_TO_FOLLOW_ROW_SELECTOR\}, `\s*\+ SEEN_ROW_SELECTORS\.map\(\(selector\) => `html\.\$\{SEEN_ACTIVE_CLASS\} \$\{selector\}`\)\.join\(', '\);/
     );
     assert.match(userscriptSource, /\$\{COLLAPSED_ROW_SELECTOR\} \{\s*height: 1px !important;\s*overflow: hidden !important;/);
     assert.doesNotMatch(userscriptSource, /ROW_SELECTOR\} \{\s*display: none/);
@@ -143,6 +193,19 @@ test('matches timeline rows holding a post seen on an earlier visit', () => {
         + '</body></html>');
 
     assert.deepEqual([...document.querySelectorAll(SEEN_ROW_SELECTOR)].map((row) => row.id), ['seen']);
+});
+
+test('matches the cellInnerDiv feed row of a seen post in the newest layout', () => {
+    const body = '<main>'
+        + '<div id="seen" data-testid="cellInnerDiv"><div><div>'
+        + '<div role="article" data-testid="tweet" data-x-hide-quote-posts-seen></div></div></div></div>'
+        + '<div id="new" data-testid="cellInnerDiv"><div><div>'
+        + '<div role="article" data-testid="tweet"></div></div></div></div>'
+        + '</main>';
+    const { document } = parseHTML(`<!doctype html><html class="x-hide-quote-posts-seen-active"><body>${body}</body></html>`);
+
+    assert.deepEqual([...document.querySelectorAll(SEEN_ROW_SELECTOR)].map((row) => row.id), ['seen']);
+    assert.deepEqual([...document.querySelectorAll(COLLAPSED_SELECTOR)].map((row) => row.id), ['seen']);
 });
 
 test('takes only collapsed posts and rows out of X\'s J/K stops, and only while they are collapsed', () => {
@@ -164,6 +227,15 @@ test('takes only collapsed posts and rows out of X\'s J/K stops, and only while 
     assert.deepEqual(stopsIn('x-hide-quote-posts-seen-active'), ['seen']);
     assert.deepEqual(stopsIn(''), []);
     assert.match(userscriptSource, /setTimeout\(\(\) => \{\s*for \(const stop of stops\) stop\.setAttribute\(NAV_STOP_ATTR, ''\);/);
+});
+
+test('collapses only marked posts in the newest layout, not every tweet', () => {
+    const { document } = parseHTML('<!doctype html><html class="x-hide-quote-posts-active"><body><main>'
+        + '<div id="quote" role="article" data-testid="tweet" data-x-hide-quote-posts-hidden></div>'
+        + '<div id="shown" role="article" data-testid="tweet"></div>'
+        + '</main></body></html>');
+
+    assert.deepEqual([...document.querySelectorAll(COLLAPSED_SELECTOR)].map((post) => post.id), ['quote']);
 });
 
 test('keeps seen posts for 7 days and at most 5000, newest first', () => {

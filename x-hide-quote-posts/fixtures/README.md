@@ -12,6 +12,13 @@ Most files are captured as-is. These were made by editing a captured file to cov
 
 `who-to-follow.html` holds the timeline rows of a real "Who to follow" block, captured on 2026-11-05 from X's earlier layout, between two simplified posts. X's redesigned feed showed no such block when the other fixtures were captured, so it has not been refreshed. The `id` attributes label the rows for the tests and are not X markup.
 
+The `new-*.html` fixtures are trimmed copies of markup from X's latest layout, captured on 2026-12-31. A post now has `data-testid="tweet"` and links its header time to the post instead of carrying `data-href`; a quote card is a `role="link"` block with the quoted author's avatar and no `data-slot`, with an inner quote marked `nestedQuotePreview`. These were made by editing a captured file to cover a case not seen live:
+
+| File | Derived from | Change |
+| --- | --- | --- |
+| `new-nested-self-quote.html` | `new-quote-nested.html` | Quoted author renamed to the post author |
+| `new-pending.html` | `new-quote-text.html` | The post's header time link removed |
+
 `home-timeline-page.json` is a hand-built, trimmed `HomeTimeline` response. Its paths for plain posts, quoted posts, posts in a `TweetWithVisibilityResults` wrapper, conversation modules, and reposts (`legacy.retweeted_status_results`) match real responses from 2026-12-21.
 
 When X changes its markup, capture fresh copies the same way and rerun `npm test`.
